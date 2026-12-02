@@ -8,6 +8,7 @@ import (
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
 	cdctypes "github.com/cosmos/cosmos-sdk/codec/types"
+	"github.com/cosmos/cosmos-sdk/server/api"
 	"github.com/cosmos/cosmos-sdk/types/module"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	sdkstakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
@@ -133,12 +134,27 @@ func (app *AxmApp) registerIBCModules() error {
 
 	sdkstakingtypes.RegisterQueryServer(app.GRPCQueryRouter(), &sdkStakingQuery{k: app.StakingKeeper})
 
-	return app.RegisterModules(
+	if err := app.RegisterModules(
 		capability.NewAppModule(app.appCodec, *app.CapabilityKeeper, false),
 		ibc.NewAppModule(app.IBCKeeper),
 		ibctransfer.NewAppModule(app.TransferKeeper),
 		ibctm.NewAppModule(),
-	)
+	); err != nil {
+		return err
+	}
+
+	// The upgrade module took its initial version map from depinject, before the
+	// IBC modules existed. A chain started from genesis with this binary would
+	// then store no versions for capability/ibc/transfer and run their
+	// InitGenesis again on its next upgrade. Give it the full map.
+	app.UpgradeKeeper.SetInitVersionMap(app.ModuleManager.GetVersionMap())
+	return nil
+}
+
+// registerSDKStakingGateway exposes the standard staking query routes on the
+// REST gateway, backed by the gRPC service registered in registerIBCModules.
+func registerSDKStakingGateway(apiSvr *api.Server) error {
+	return sdkstakingtypes.RegisterQueryHandlerClient(context.Background(), apiSvr.GRPCGatewayRouter, sdkstakingtypes.NewQueryClient(apiSvr.ClientCtx))
 }
 
 // GetMemKey returns the memory store key for the provided store key.

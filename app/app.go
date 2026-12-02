@@ -237,6 +237,13 @@ func (app *AxmApp) SimulationManager() *module.SimulationManager {
 func (app *AxmApp) RegisterAPIRoutes(apiSvr *api.Server, apiConfig config.APIConfig) {
 	app.App.RegisterAPIRoutes(apiSvr, apiConfig)
 
+	// REST for the standard cosmos.staking.v1beta1 queries served in ibc.go
+	// (Params): wallets and explorers read /cosmos/staking/v1beta1/params over
+	// REST, not gRPC. Methods that are not served keep answering Unimplemented.
+	if err := registerSDKStakingGateway(apiSvr); err != nil {
+		panic(err)
+	}
+
 	// register swagger API in app.go so that other applications can override easily
 	if apiConfig.Swagger {
 		root, err := fs.Sub(docs.SwaggerUI, "swagger-ui")
