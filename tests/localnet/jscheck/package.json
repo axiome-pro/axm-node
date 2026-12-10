@@ -1,0 +1,13 @@
+{
+  "name": "axm-localnet-jscheck",
+  "private": true,
+  "description": "CosmJS wallets of scenario S32 of tests/localnet (sign.cjs): npm ci here, then JS_MODULES=$PWD/node_modules",
+  "dependencies": {
+    "@cosmjs/amino": "0.32.4",
+    "@cosmjs/crypto": "0.32.4",
+    "@cosmjs/encoding": "0.32.4",
+    "@cosmjs/proto-signing": "0.32.4",
+    "@cosmjs/stargate": "0.32.4",
+    "cosmjs-types": "0.9.0"
+  }
+}
