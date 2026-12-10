@@ -5,7 +5,7 @@ and its sole token, AXM. New tokens are mined through time-tested DPoS
 delegation of AXM. The delegation reward rate is floating based on
 bonded / free tokens ratio.
 
-`axmd` uses the **0.50.3** version of [Cosmos-SDK](https://github.com/cosmos/cosmos-sdk).
+`axmd` uses the **0.53.9** version of [Cosmos-SDK](https://github.com/cosmos/cosmos-sdk).
 
 ## How to Use
 ### Installation (for test purposes)
