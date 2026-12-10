@@ -3,7 +3,9 @@ package util
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/gogo/protobuf/proto"
@@ -62,8 +64,11 @@ func patchEvent(tev proto.Message) sdk.Event {
 		panic(errors.Wrap(err, "cannot unmarshal JSON"))
 	}
 
+	// The keys go in sorted order, as in sdk.TypedEventToEvent: the order of a map differs from call to call,
+	// and then two nodes answer with different events for the same transaction.
 	attrs := make([]abci.EventAttribute, 0, len(attrMap))
-	for k, v := range attrMap {
+	for _, k := range slices.Sorted(maps.Keys(attrMap)) {
+		v := attrMap[k]
 		if bytes.Equal(v, []byte("null")) {
 			continue
 		}

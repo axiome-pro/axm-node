@@ -140,6 +140,11 @@ message Validator {
     (amino.dont_omitempty) = true,
     (gogoproto.stdtime) = true
   ];
+  // commission defines the commission parameters. The commission applies to
+  // fee rewards only; the emission share is the chain-wide
+  // validator_emission_rate.
+  Commission commission = 10
+      [ (gogoproto.nullable) = false, (amino.dont_omitempty) = true ];
   // min_self_delegation is the validator's self declared minimum self
   // delegation.
   //
@@ -406,6 +411,15 @@ message Params {
     (cosmos_proto.scalar) = "cosmos.Int",
     (gogoproto.customtype) = "cosmossdk.io/math.Int",
     (gogoproto.nullable) = false
+  ];
+  // min_commission_rate is the chain-wide minimum commission rate that a
+  // validator can charge their delegators
+  string min_commission_rate = 11 [
+    (gogoproto.moretags) = "yaml:\"min_commission_rate\"",
+    (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true,
+    (cosmos_proto.scalar) = "cosmos.Dec"
   ];
 }
 

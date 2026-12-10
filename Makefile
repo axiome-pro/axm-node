@@ -38,11 +38,20 @@ init:
 ##################
 ###  Building  ###
 ##################
-build-all: proto
-		"$(DOCKER)" run --rm -v "$(CURDIR):/axm-node" -w /axm-node golang:1.25 sh ./scripts/build-all.sh
+# The Go of release builds; its sha256 is that of go$(GO_RELEASE).linux-amd64.tar.gz on go.dev.
+GO_RELEASE        ?= 1.26.11
+GO_RELEASE_SHA256 ?= 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
 
+# builds/linux_amd64/axmd, built on Debian bookworm
+build-all: proto
+		"$(DOCKER)" run --rm -v "$(CURDIR):/axm-node" -w /axm-node golang:$(GO_RELEASE)-bookworm \
+			sh ./scripts/build-all.sh linux_amd64
+
+# builds/linux_amd64-glibc2.31/axmd, built on Ubuntu 20.04 for it: no golang image of Go 1.26 has glibc 2.31
 build-all-ff: proto
-		"$(DOCKER)" run --rm -v "$(CURDIR):/axm-node" -w /axm-node golang:1.21-bullseye sh ./scripts/build-all.sh
+		"$(DOCKER)" run --rm -v "$(CURDIR):/axm-node" -w /axm-node \
+			-e GO_VERSION=$(GO_RELEASE) -e GO_SHA256=$(GO_RELEASE_SHA256) ubuntu:20.04 \
+			sh ./scripts/build-all.sh linux_amd64-glibc2.31
 
 build: go.sum
 		go build $(BUILD_FLAGS) ./cmd/axmd
@@ -60,7 +69,7 @@ $(MOCKS_DIR):
 	mkdir -p $(MOCKS_DIR)
 
 mocks: $(MOCKS_DIR)
-	@go install github.com/golang/mock/mockgen@v1.6.0
+	@go install go.uber.org/mock/mockgen@v0.6.0
 	sh ./scripts/mockgen.sh
 
 test:

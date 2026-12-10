@@ -22,6 +22,10 @@ const (
 	FlagSecurityContact = "security-contact"
 	FlagDetails         = "details"
 
+	FlagCommissionRate          = "commission-rate"
+	FlagCommissionMaxRate       = "commission-max-rate"
+	FlagCommissionMaxChangeRate = "commission-max-change-rate"
+
 	FlagGenesisFormat = "genesis-format"
 	FlagNodeID        = "node-id"
 	FlagIP            = "ip"
@@ -47,6 +51,25 @@ func init() {
 func FlagSetAmount() *flag.FlagSet {
 	fs := flag.NewFlagSet("", flag.ContinueOnError)
 	fs.String(FlagAmount, "", "Amount of coins to bond")
+	return fs
+}
+
+// FlagSetCommissionCreate Returns the FlagSet used for commission create.
+func FlagSetCommissionCreate() *flag.FlagSet {
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+
+	fs.String(FlagCommissionRate, "", "The initial commission rate percentage")
+	fs.String(FlagCommissionMaxRate, "", "The maximum commission rate percentage")
+	fs.String(FlagCommissionMaxChangeRate, "", "The maximum commission change rate percentage (per day)")
+
+	return fs
+}
+
+func flagSetCommissionUpdate() *flag.FlagSet {
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+
+	fs.String(FlagCommissionRate, "", "The new commission rate percentage")
+
 	return fs
 }
 

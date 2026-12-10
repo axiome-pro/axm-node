@@ -1,8 +1,6 @@
 package simulation
 
 import (
-	"encoding/json"
-	"fmt"
 	"math/rand"
 	"time"
 
@@ -75,7 +73,7 @@ func RandomizedGenState(simState *module.SimulationState) {
 	simState.UnbondTime = unbondTime
 	params := types.NewParams(simState.UnbondTime, simState.UnbondTime, maxVals, 7, histEntries,
 		simState.BondDenom, maximumMonthlyPoints, validatorEmissionRate, []*types.EmissionRange{&types.DefaultEmissionRange},
-		minimumSelfDelegation)
+		minimumSelfDelegation, sdkmath.LegacyZeroDec())
 
 	// validators & delegations
 	var (
@@ -85,7 +83,7 @@ func RandomizedGenState(simState *module.SimulationState) {
 
 	valAddrs := make([]sdk.ValAddress, simState.NumBonded)
 
-	for i := 0; i < int(simState.NumBonded); i++ {
+	for i := range int(simState.NumBonded) {
 		valAddr := sdk.ValAddress(simState.Accounts[i].Address)
 		valAddrs[i] = valAddr
 
@@ -95,6 +93,12 @@ func RandomizedGenState(simState *module.SimulationState) {
 		}
 		validator.Tokens = simState.InitialStake
 		validator.DelegatorShares = sdkmath.LegacyNewDecFromInt(simState.InitialStake)
+		maxCommission := sdkmath.LegacyNewDecWithPrec(int64(simulation.RandIntBetween(simState.Rand, 1, 100)), 2)
+		validator.Commission = types.NewCommission(
+			simulation.RandomDecAmount(simState.Rand, maxCommission),
+			maxCommission,
+			simulation.RandomDecAmount(simState.Rand, maxCommission),
+		)
 
 		delegation := types.NewDelegation(simState.Accounts[i].Address.String(), valAddr.String(), sdkmath.LegacyNewDecFromInt(simState.InitialStake))
 
@@ -103,11 +107,5 @@ func RandomizedGenState(simState *module.SimulationState) {
 	}
 
 	stakingGenesis := types.NewGenesisState(params, validators, delegations)
-
-	bz, err := json.MarshalIndent(&stakingGenesis.Params, "", " ")
-	if err != nil {
-		panic(err)
-	}
-	fmt.Printf("Selected randomly generated staking parameters:\n%s\n", bz)
 	simState.GenState[types.ModuleName] = simState.Cdc.MustMarshalJSON(stakingGenesis)
 }

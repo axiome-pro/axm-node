@@ -273,7 +273,11 @@ func (k Keeper) GetDelegatorUnbonding(ctx context.Context, delegator sdk.AccAddr
 		}
 		return false
 	})
-	return unbonding, err
+	if err != nil {
+		return unbonding, err
+	}
+
+	return unbonding, nil
 }
 
 // IterateDelegatorUnbondingDelegations iterates through a delegator's unbonding delegations.
@@ -630,7 +634,7 @@ func (k Keeper) HasReceivingRedelegation(ctx context.Context, delAddr sdk.AccAdd
 func (k Keeper) HasMaxRedelegationEntries(ctx context.Context, delegatorAddr sdk.AccAddress, validatorSrcAddr, validatorDstAddr sdk.ValAddress) (bool, error) {
 	red, err := k.GetRedelegation(ctx, delegatorAddr, validatorSrcAddr, validatorDstAddr)
 	if err != nil {
-		if err == types.ErrNoRedelegation {
+		if errors.Is(err, types.ErrNoRedelegation) {
 			return false, nil
 		}
 
@@ -1093,7 +1097,7 @@ func (k Keeper) Unbond(
 		}
 
 		valAddr, err1 := k.validatorAddressCodec.StringToBytes(delegation.GetValidatorAddr())
-		if err != nil {
+		if err1 != nil {
 			return amount, err1
 		}
 
@@ -1135,18 +1139,22 @@ func (k Keeper) getBeginInfo(
 	ctx context.Context, valSrcAddr sdk.ValAddress,
 ) (completionTime time.Time, height int64, completeNow bool, err error) {
 	validator, err := k.GetValidator(ctx, valSrcAddr)
-	if err != nil && errors.Is(err, types.ErrNoValidatorFound) {
-		return
+	if err != nil && !errors.Is(err, types.ErrNoValidatorFound) {
+		return time.Time{}, 0, false, err
+	}
+	if errors.Is(err, types.ErrNoValidatorFound) {
+		// The source validator may have been removed by Unbond when it was already
+		// unbonded and this redelegation consumed its final remaining shares.
+		return time.Time{}, 0, true, nil
 	}
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
 	unbondingTime, err := k.RedelegationTime(ctx)
 	if err != nil {
-		return
+		return time.Time{}, 0, false, err
 	}
 
-	// TODO: When would the validator not be found?
 	switch {
-	case errors.Is(err, types.ErrNoValidatorFound) || validator.IsBonded():
+	case validator.IsBonded():
 		// the longest wait - just unbonding period from now
 		completionTime = sdkCtx.BlockHeader().Time.Add(unbondingTime)
 		height = sdkCtx.BlockHeight()

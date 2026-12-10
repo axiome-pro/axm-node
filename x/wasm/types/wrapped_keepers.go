@@ -4,8 +4,6 @@ import (
 	"context"
 
 	axdisttypes "github.com/axiome-pro/axm-node/x/distribution/types"
-	"github.com/axiome-pro/axm-node/x/staking/types"
-	"cosmossdk.io/math"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	disttypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
@@ -24,7 +22,7 @@ func (w WrappedStakingKeeper) GetValidator(ctx context.Context, addr sdk.ValAddr
 	if err != nil {
 		return stakingtypes.Validator{}, err
 	}
-	return convertValidator(val), nil
+	return val.ToSDKValidator(), nil
 }
 
 func (w WrappedStakingKeeper) GetBondedValidatorsByPower(ctx context.Context) ([]stakingtypes.Validator, error) {
@@ -35,7 +33,7 @@ func (w WrappedStakingKeeper) GetBondedValidatorsByPower(ctx context.Context) ([
 
 	result := make([]stakingtypes.Validator, len(validators))
 	for i, val := range validators {
-		result[i] = convertValidator(val)
+		result[i] = val.ToSDKValidator()
 	}
 	return result, nil
 }
@@ -72,34 +70,6 @@ func (w WrappedStakingKeeper) GetDelegation(ctx context.Context, delAddr sdk.Acc
 
 func (w WrappedStakingKeeper) HasReceivingRedelegation(ctx context.Context, delAddr sdk.AccAddress, valDstAddr sdk.ValAddress) (bool, error) {
 	return w.Keeper.HasReceivingRedelegation(ctx, delAddr, valDstAddr)
-}
-
-func convertValidator(val types.Validator) stakingtypes.Validator {
-	return stakingtypes.Validator{
-		OperatorAddress:         val.OperatorAddress,
-		ConsensusPubkey:         val.ConsensusPubkey,
-		Jailed:                  val.Jailed,
-		Status:                  stakingtypes.BondStatus(val.Status),
-		Tokens:                  val.Tokens,
-		DelegatorShares:         val.DelegatorShares,
-		Description:             convertDescription(val.Description),
-		UnbondingHeight:         val.UnbondingHeight,
-		UnbondingTime:           val.UnbondingTime,
-		Commission:              stakingtypes.NewCommission(math.LegacyZeroDec(), math.LegacyZeroDec(), math.LegacyZeroDec()),
-		MinSelfDelegation:       val.MinSelfDelegation,
-		UnbondingOnHoldRefCount: val.UnbondingOnHoldRefCount,
-		UnbondingIds:            val.UnbondingIds,
-	}
-}
-
-func convertDescription(desc types.Description) stakingtypes.Description {
-	return stakingtypes.Description{
-		Moniker:         desc.Moniker,
-		Identity:        desc.Identity,
-		Website:         desc.Website,
-		SecurityContact: desc.SecurityContact,
-		Details:         desc.Details,
-	}
 }
 
 type WrappedDistributionKeeper struct {

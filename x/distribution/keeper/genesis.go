@@ -16,6 +16,11 @@ func (k Keeper) InitGenesis(ctx sdk.Context, data types.GenesisState) {
 		panic(err)
 	}
 
+	// Fail fast on bad params, e.g. the rates in state exported before v2.3.0,
+	// instead of halting later when the first block allocates fees.
+	if err := data.Params.ValidateBasic(); err != nil {
+		panic(fmt.Errorf("invalid distribution params in genesis: %w", err))
+	}
 	if err := k.Params.Set(ctx, data.Params); err != nil {
 		panic(err)
 	}

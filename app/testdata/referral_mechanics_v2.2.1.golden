@@ -1,0 +1,495 @@
+c01 registers under root: ok
+c02 registers under c01: ok
+c03 registers under c02: ok
+c04 registers under c03: ok
+c05 registers under c04: ok
+c06 registers under c05: ok
+c07 registers under c06: ok
+c08 registers under c07: ok
+c09 registers under c08: ok
+c10 registers under c09: ok
+c11 registers under c10: ok
+c12 registers under c11: ok
+c13 registers under c12: ok
+c14 registers under c13: ok
+c15 registers under c14: ok
+c16 registers under c15: ok
+leader registers under root: ok
+f1 registers under leader: ok
+f2 registers under leader: ok
+f3 registers under leader: ok
+g11 registers under f1: ok
+g12 registers under f1: ok
+g13 registers under f1: ok
+g21 registers under f2: ok
+g22 registers under f2: ok
+g23 registers under f2: ok
+g31 registers under f3: ok
+g32 registers under f3: ok
+g33 registers under f3: ok
+h111 registers under g11: ok
+h112 registers under g11: ok
+h113 registers under g11: ok
+h114 registers under g11: ok
+h121 registers under g12: ok
+h122 registers under g12: ok
+h123 registers under g12: ok
+h124 registers under g12: ok
+h131 registers under g13: ok
+h132 registers under g13: ok
+h133 registers under g13: ok
+h134 registers under g13: ok
+h211 registers under g21: ok
+h212 registers under g21: ok
+h213 registers under g21: ok
+h214 registers under g21: ok
+h221 registers under g22: ok
+h222 registers under g22: ok
+h223 registers under g22: ok
+h224 registers under g22: ok
+h231 registers under g23: ok
+h232 registers under g23: ok
+h233 registers under g23: ok
+h234 registers under g23: ok
+h311 registers under g31: ok
+h312 registers under g31: ok
+h313 registers under g31: ok
+h314 registers under g31: ok
+h321 registers under g32: ok
+h322 registers under g32: ok
+h323 registers under g32: ok
+h324 registers under g32: ok
+h331 registers under g33: ok
+h332 registers under g33: ok
+h333 registers under g33: ok
+h334 registers under g33: ok
+m1 registers under root: ok
+m2 registers under root: ok
+c01 registers under root: FAILED
+x1 registers under x2: FAILED
+x1 delegates 2000 AXM to val0: FAILED
+--- the tree, nobody has delegated
+genesis: status=1 parent= active=false self=2000000 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=1000000 val1=1000000
+root: status=1 parent= active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c01: status=1 parent=root active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c02: status=1 parent=c01 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c03: status=1 parent=c02 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c04: status=1 parent=c03 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c05: status=1 parent=c04 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c06: status=1 parent=c05 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c07: status=1 parent=c06 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c08: status=1 parent=c07 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c09: status=1 parent=c08 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c10: status=1 parent=c09 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c11: status=1 parent=c10 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c12: status=1 parent=c11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c13: status=1 parent=c12 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c14: status=1 parent=c13 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c15: status=1 parent=c14 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+c16: status=1 parent=c15 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+leader: status=1 parent=root active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+f1: status=1 parent=leader active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+f2: status=1 parent=leader active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+f3: status=1 parent=leader active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g11: status=1 parent=f1 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g12: status=1 parent=f1 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g13: status=1 parent=f1 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g21: status=1 parent=f2 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g22: status=1 parent=f2 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g23: status=1 parent=f2 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g31: status=1 parent=f3 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g32: status=1 parent=f3 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+g33: status=1 parent=f3 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h111: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h112: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h113: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h114: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h121: status=1 parent=g12 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h122: status=1 parent=g12 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h123: status=1 parent=g12 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h124: status=1 parent=g12 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h131: status=1 parent=g13 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h132: status=1 parent=g13 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h133: status=1 parent=g13 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h134: status=1 parent=g13 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h211: status=1 parent=g21 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h212: status=1 parent=g21 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h213: status=1 parent=g21 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h214: status=1 parent=g21 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h221: status=1 parent=g22 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h222: status=1 parent=g22 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h223: status=1 parent=g22 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h224: status=1 parent=g22 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h231: status=1 parent=g23 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h232: status=1 parent=g23 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h233: status=1 parent=g23 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h234: status=1 parent=g23 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h311: status=1 parent=g31 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h312: status=1 parent=g31 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h313: status=1 parent=g31 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h314: status=1 parent=g31 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h321: status=1 parent=g32 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h322: status=1 parent=g32 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h323: status=1 parent=g32 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h324: status=1 parent=g32 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h331: status=1 parent=g33 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h332: status=1 parent=g33 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h333: status=1 parent=g33 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+h334: status=1 parent=g33 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+m1: status=1 parent=root active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+m2: status=1 parent=root active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+x1: not in the tree | uaxm=2000000000000 uret=0 val0=0 val1=0
+x2: not in the tree | uaxm=2000000000000 uret=0 val0=0 val1=0
+downgrades: 
+supply: uaxm=142000002000000 uret=0
+root delegates 1500 AXM to val0: ok
+c01 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c01 to=root
+c02 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c02 to=c01
+  event ref_fee amount=15000000uaxm from=c02 to=root
+c03 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c03 to=c02
+  event ref_fee amount=15000000uaxm from=c03 to=c01
+c04 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c04 to=c03
+  event ref_fee amount=15000000uaxm from=c04 to=c02
+c05 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c05 to=c04
+  event ref_fee amount=15000000uaxm from=c05 to=c03
+c06 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c06 to=c05
+  event ref_fee amount=15000000uaxm from=c06 to=c04
+c07 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c07 to=c06
+  event ref_fee amount=15000000uaxm from=c07 to=c05
+c08 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c08 to=c07
+  event ref_fee amount=15000000uaxm from=c08 to=c06
+c09 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c09 to=c08
+  event ref_fee amount=15000000uaxm from=c09 to=c07
+c10 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c10 to=c09
+  event ref_fee amount=15000000uaxm from=c10 to=c08
+c11 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c11 to=c10
+  event ref_fee amount=15000000uaxm from=c11 to=c09
+c12 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c12 to=c11
+  event ref_fee amount=15000000uaxm from=c12 to=c10
+c13 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c13 to=c12
+  event ref_fee amount=15000000uaxm from=c13 to=c11
+c14 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c14 to=c13
+  event ref_fee amount=15000000uaxm from=c14 to=c12
+c15 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c15 to=c14
+  event ref_fee amount=15000000uaxm from=c15 to=c13
+c16 delegates 1500 AXM to val0: ok
+  event ref_fee amount=75000000uaxm from=c16 to=c15
+  event ref_fee amount=15000000uaxm from=c16 to=c14
+--- the chain delegated
+root: status=2 parent= active=true self=1275000000 team=17850000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c01: status=2 parent=root active=true self=1275000000 team=17850000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c02: status=2 parent=c01 active=true self=1275000000 team=17850000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c03: status=2 parent=c02 active=true self=1275000000 team=16575000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c04: status=2 parent=c03 active=true self=1275000000 team=15300000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c05: status=2 parent=c04 active=true self=1275000000 team=14025000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c06: status=2 parent=c05 active=true self=1275000000 team=12750000000 refs=[1 1 1 1 1 1 1 1 1 1 1 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c07: status=2 parent=c06 active=true self=1275000000 team=11475000000 refs=[1 1 1 1 1 1 1 1 1 1 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c08: status=2 parent=c07 active=true self=1275000000 team=10200000000 refs=[1 1 1 1 1 1 1 1 1 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c09: status=2 parent=c08 active=true self=1275000000 team=8925000000 refs=[1 1 1 1 1 1 1 1 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c10: status=2 parent=c09 active=true self=1275000000 team=7650000000 refs=[1 1 1 1 1 1 1 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c11: status=2 parent=c10 active=true self=1275000000 team=6375000000 refs=[1 1 1 1 1 1 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c12: status=2 parent=c11 active=true self=1275000000 team=5100000000 refs=[1 1 1 1 1 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c13: status=2 parent=c12 active=true self=1275000000 team=3825000000 refs=[1 1 1 1 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c14: status=2 parent=c13 active=true self=1275000000 team=2550000000 refs=[1 1 1 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c15: status=2 parent=c14 active=true self=1275000000 team=1275000000 refs=[1 1 0 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998575000000 uret=0 val0=1275000000 val1=0
+c16: status=2 parent=c15 active=true self=1275000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1998500000000 uret=0 val0=1275000000 val1=0
+supply: uaxm=141997602000000 uret=0
+h111 delegates 3500 AXM to val0: ok
+h112 delegates 3500 AXM to val0: ok
+h113 delegates 3500 AXM to val0: ok
+h114 delegates 3500 AXM to val0: ok
+h121 delegates 3500 AXM to val0: ok
+h122 delegates 3500 AXM to val0: ok
+h123 delegates 3500 AXM to val0: ok
+h124 delegates 3500 AXM to val0: ok
+h131 delegates 3500 AXM to val0: ok
+h132 delegates 3500 AXM to val0: ok
+h133 delegates 3500 AXM to val0: ok
+h134 delegates 3500 AXM to val0: ok
+h211 delegates 3500 AXM to val0: ok
+h212 delegates 3500 AXM to val0: ok
+h213 delegates 3500 AXM to val0: ok
+h214 delegates 3500 AXM to val0: ok
+h221 delegates 3500 AXM to val0: ok
+h222 delegates 3500 AXM to val0: ok
+h223 delegates 3500 AXM to val0: ok
+h224 delegates 3500 AXM to val0: ok
+h231 delegates 3500 AXM to val0: ok
+h232 delegates 3500 AXM to val0: ok
+h233 delegates 3500 AXM to val0: ok
+h234 delegates 3500 AXM to val0: ok
+h311 delegates 3500 AXM to val0: ok
+h312 delegates 3500 AXM to val0: ok
+h313 delegates 3500 AXM to val0: ok
+h314 delegates 3500 AXM to val0: ok
+h321 delegates 3500 AXM to val0: ok
+h322 delegates 3500 AXM to val0: ok
+h323 delegates 3500 AXM to val0: ok
+h324 delegates 3500 AXM to val0: ok
+h331 delegates 3500 AXM to val0: ok
+h332 delegates 3500 AXM to val0: ok
+h333 delegates 3500 AXM to val0: ok
+h334 delegates 3500 AXM to val0: ok
+g11 delegates 3500 AXM to val1: ok
+g12 delegates 3500 AXM to val1: ok
+g13 delegates 3500 AXM to val1: ok
+g21 delegates 3500 AXM to val1: ok
+g22 delegates 3500 AXM to val1: ok
+g23 delegates 3500 AXM to val1: ok
+g31 delegates 3500 AXM to val1: ok
+g32 delegates 3500 AXM to val1: ok
+g33 delegates 3500 AXM to val1: ok
+f1 delegates 12000 AXM to val0: ok
+  event ref_fee amount=120000000uaxm from=f1 to=root
+f2 delegates 12000 AXM to val0: ok
+  event ref_fee amount=120000000uaxm from=f2 to=root
+f3 delegates 12000 AXM to val0: ok
+  event ref_fee amount=120000000uaxm from=f3 to=root
+--- the legs delegated, the leader has not
+root: status=2 parent= active=true self=1275000000 team=182325000000 refs=[1 1 4 10 37 1 1 1 1 1 1 1 1 1 1] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998950000000 uret=0 val0=1275000000 val1=0
+leader: status=1 parent=root active=false self=0 team=164475000000 refs=[0 3 9 36 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=0/3/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=0 val1=0
+f1: status=3 parent=leader active=true self=10200000000 team=44625000000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1988000000000 uret=0 val0=10200000000 val1=0
+f2: status=3 parent=leader active=true self=10200000000 team=44625000000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1988000000000 uret=0 val0=10200000000 val1=0
+f3: status=3 parent=leader active=true self=10200000000 team=44625000000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1988000000000 uret=0 val0=10200000000 val1=0
+g11: status=2 parent=f1 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g12: status=2 parent=f1 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g13: status=2 parent=f1 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g21: status=2 parent=f2 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g22: status=2 parent=f2 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g23: status=2 parent=f2 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g31: status=2 parent=f3 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g32: status=2 parent=f3 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+g33: status=2 parent=f3 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=2975000000
+h111: status=2 parent=g11 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h112: status=2 parent=g11 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h113: status=2 parent=g11 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h114: status=2 parent=g11 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h121: status=2 parent=g12 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h122: status=2 parent=g12 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h123: status=2 parent=g12 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h124: status=2 parent=g12 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h131: status=2 parent=g13 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h132: status=2 parent=g13 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h133: status=2 parent=g13 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h134: status=2 parent=g13 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h211: status=2 parent=g21 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h212: status=2 parent=g21 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h213: status=2 parent=g21 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h214: status=2 parent=g21 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h221: status=2 parent=g22 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h222: status=2 parent=g22 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h223: status=2 parent=g22 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h224: status=2 parent=g22 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h231: status=2 parent=g23 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h232: status=2 parent=g23 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h233: status=2 parent=g23 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h234: status=2 parent=g23 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h311: status=2 parent=g31 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h312: status=2 parent=g31 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h313: status=2 parent=g31 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h314: status=2 parent=g31 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h321: status=2 parent=g32 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h322: status=2 parent=g32 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h323: status=2 parent=g32 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h324: status=2 parent=g32 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h331: status=2 parent=g33 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h332: status=2 parent=g33 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h333: status=2 parent=g33 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+h334: status=2 parent=g33 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=2975000000 val1=0
+supply: uaxm=141968937000000 uret=0
+leader delegates 1200 AXM to val0: ok
+  event ref_fee amount=60000000uaxm from=leader to=root
+--- the leader delegated 1200 AXM more
+root: status=2 parent= active=true self=1275000000 team=183345000000 refs=[1 2 4 10 37 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=1999010000000 uret=0 val0=1275000000 val1=0
+leader: status=2 parent=root active=true self=1020000000 team=164475000000 refs=[1 3 9 36 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=0/3/0/0/0 downgrade=- | uaxm=1998800000000 uret=0 val0=1020000000 val1=0
+supply: uaxm=141968817000000 uret=0
+leader delegates 11000 AXM to val0: ok
+  event ref_fee amount=550000000uaxm from=leader to=root
+--- the leader delegated 11000 AXM more
+root: status=2 parent= active=true self=1275000000 team=192695000000 refs=[1 2 4 10 37 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=1999560000000 uret=0 val0=1275000000 val1=0
+leader: status=3 parent=root active=true self=10370000000 team=164475000000 refs=[1 3 9 36 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=0/3/0/0/0 downgrade=- | uaxm=1987800000000 uret=0 val0=10370000000 val1=0
+supply: uaxm=141967717000000 uret=0
+leader delegates 18000 AXM to val0: ok
+  event ref_fee amount=900000000uaxm from=leader to=root
+--- the leader delegated 18000 AXM more
+root: status=2 parent= active=true self=1275000000 team=207995000000 refs=[1 2 4 10 37 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2000460000000 uret=0 val0=1275000000 val1=0
+leader: status=4 parent=root active=true self=25670000000 team=164475000000 refs=[1 3 9 36 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=0/3/0/0/0 downgrade=- | uaxm=1969800000000 uret=0 val0=25670000000 val1=0
+supply: uaxm=141965917000000 uret=0
+leader delegates 41000 AXM to val0: ok
+  event ref_fee amount=2050000000uaxm from=leader to=root
+--- the leader delegated 41000 AXM more
+root: status=2 parent= active=true self=1275000000 team=242845000000 refs=[1 2 4 10 37 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=0 val0=1275000000 val1=0
+leader: status=5 parent=root active=true self=60520000000 team=164475000000 refs=[1 3 9 36 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=0/3/0/0/0 downgrade=- | uaxm=1928800000000 uret=0 val0=60520000000 val1=0
+supply: uaxm=141961817000000 uret=0
+h111 delegates 500 AXM to val0: ok
+  event ref_fee amount=25000000uaxm from=h111 to=g11
+  event ref_fee amount=5000000uaxm from=h111 to=f1
+  event ref_fee amount=10000000uaxm from=h111 to=leader
+g21 delegates 700 AXM to val0: ok
+  event ref_fee amount=35000000uaxm from=g21 to=f2
+  event ref_fee amount=7000000uaxm from=g21 to=leader
+uret_mode = true
+h222 delegates 500 AXM to val1: ok
+  event ref_fee amount=25000000uret from=h222 to=g22
+  event ref_fee amount=5000000uret from=h222 to=f2
+  event ref_fee amount=10000000uret from=h222 to=leader
+c16 delegates 900 AXM to val0: ok
+  event ref_fee amount=45000000uret from=c16 to=c15
+  event ref_fee amount=9000000uret from=c16 to=c14
+f3 delegates 1000 AXM to val1: ok
+  event ref_fee amount=50000000uret from=f3 to=leader
+  event ref_fee amount=10000000uret from=f3 to=root
+uret_mode = false
+h333 delegates 250 AXM to val0: ok
+  event ref_fee amount=12500000uaxm from=h333 to=g33
+  event ref_fee amount=2500000uaxm from=h333 to=f3
+  event ref_fee amount=5000000uaxm from=h333 to=leader
+--- delegations in both fee modes
+root: status=2 parent= active=true self=1275000000 team=245577500000 refs=[1 2 4 10 37 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=10000000 val0=1275000000 val1=0
+c02: status=2 parent=c01 active=true self=1275000000 team=18750000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c03: status=2 parent=c02 active=true self=1275000000 team=17475000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c04: status=2 parent=c03 active=true self=1275000000 team=16200000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c05: status=2 parent=c04 active=true self=1275000000 team=14925000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c06: status=2 parent=c05 active=true self=1275000000 team=13650000000 refs=[1 1 1 1 1 1 1 1 1 1 1 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c07: status=2 parent=c06 active=true self=1275000000 team=12375000000 refs=[1 1 1 1 1 1 1 1 1 1 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c08: status=2 parent=c07 active=true self=1275000000 team=11100000000 refs=[1 1 1 1 1 1 1 1 1 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c09: status=2 parent=c08 active=true self=1275000000 team=9825000000 refs=[1 1 1 1 1 1 1 1 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c10: status=2 parent=c09 active=true self=1275000000 team=8550000000 refs=[1 1 1 1 1 1 1 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c11: status=2 parent=c10 active=true self=1275000000 team=7275000000 refs=[1 1 1 1 1 1 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c12: status=2 parent=c11 active=true self=1275000000 team=6000000000 refs=[1 1 1 1 1 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c13: status=2 parent=c12 active=true self=1275000000 team=4725000000 refs=[1 1 1 1 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c14: status=2 parent=c13 active=true self=1275000000 team=3450000000 refs=[1 1 1 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=9000000 val0=1275000000 val1=0
+c15: status=2 parent=c14 active=true self=1275000000 team=2175000000 refs=[1 1 0 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998575000000 uret=45000000 val0=1275000000 val1=0
+c16: status=2 parent=c15 active=true self=2175000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1997600000000 uret=0 val0=2175000000 val1=0
+leader: status=5 parent=root active=true self=60520000000 team=167207500000 refs=[1 3 9 36 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=0/3/0/0/0 downgrade=- | uaxm=1928822000000 uret=60000000 val0=60520000000 val1=0
+f1: status=3 parent=leader active=true self=10200000000 team=45050000000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1988005000000 uret=0 val0=10200000000 val1=0
+f2: status=3 parent=leader active=true self=10200000000 team=45720000000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1988035000000 uret=5000000 val0=10200000000 val1=0
+f3: status=3 parent=leader active=true self=11200000000 team=44837500000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1987002500000 uret=0 val0=10200000000 val1=1000000000
+g11: status=2 parent=f1 active=true self=2975000000 team=12325000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996525000000 uret=0 val0=0 val1=2975000000
+g21: status=2 parent=f2 active=true self=3570000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1995800000000 uret=0 val0=595000000 val1=2975000000
+g22: status=2 parent=f2 active=true self=2975000000 team=12400000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=25000000 val0=0 val1=2975000000
+g33: status=2 parent=f3 active=true self=2975000000 team=12112500000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1996512500000 uret=0 val0=0 val1=2975000000
+h111: status=2 parent=g11 active=true self=3400000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996000000000 uret=0 val0=3400000000 val1=0
+h222: status=2 parent=g22 active=true self=3475000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996000000000 uret=0 val0=2975000000 val1=500000000
+h333: status=2 parent=g33 active=true self=3187500000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996250000000 uret=0 val0=3187500000 val1=0
+supply: uaxm=141961701500000 uret=154000000
+h112 redelegates 1000 AXM to val1: ok
+h111 undelegates 3400000000uaxm from val0: ok
+h112 undelegates 1975000000uaxm from val0: ok
+h112 undelegates 1000000000uaxm from val1: ok
+h113 undelegates 2975000000uaxm from val0: ok
+h114 undelegates 2975000000uaxm from val0: ok
+--- four accounts of the first leg left
+root: status=2 parent= active=true self=1275000000 team=233252500000 refs=[1 2 4 10 33 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=10000000 val0=1275000000 val1=0
+leader: status=5 parent=root active=true self=60520000000 team=154882500000 refs=[1 3 9 32 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=1/2/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1928822000000 uret=60000000 val0=60520000000 val1=0
+f1: status=3 parent=leader active=true self=10200000000 team=32725000000 refs=[1 3 8 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=2 teams=3/0/0/0/0 downgrade=- | uaxm=1988005000000 uret=0 val0=10200000000 val1=0
+g11: status=2 parent=f1 active=true self=2975000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996525000000 uret=0 val0=0 val1=2975000000
+h111: status=2 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1996000000000 uret=0 val0=0 val1=0
+h112: status=2 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1996500000000 uret=0 val0=0 val1=0
+h113: status=2 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1996500000000 uret=0 val0=0 val1=0
+h114: status=2 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1996500000000 uret=0 val0=0 val1=0
+downgrades: 2026-01-08T00:00:00Z h111 from status 2; 2026-01-08T00:00:00Z h112 from status 2; 2026-01-08T00:00:00Z h113 from status 2; 2026-01-08T00:00:00Z h114 from status 2; 2026-01-08T00:00:00Z leader from status 5
+72h0m0s later, the begin blocker: ok
+g21 undelegates 2975000000uaxm from val1: ok
+g21 undelegates 595000000uaxm from val0: ok
+--- g21 left
+root: status=2 parent= active=true self=1275000000 team=229682500000 refs=[1 2 4 9 33 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=10000000 val0=1275000000 val1=0
+leader: status=5 parent=root active=true self=60520000000 team=151312500000 refs=[1 3 8 32 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=2 teams=2/1/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1928822000000 uret=60000000 val0=60520000000 val1=0
+f2: status=3 parent=leader active=true self=10200000000 team=42150000000 refs=[1 2 12 0 0 0 0 0 0 0 0 0 0 0 0] first=2 by3=2 teams=2/0/0/0/0 downgrade=2026-01-11T00:00:00Z | uaxm=1988035000000 uret=5000000 val0=10200000000 val1=0
+g21: status=2 parent=f2 active=false self=0 team=11900000000 refs=[0 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=2026-01-11T00:00:00Z | uaxm=1995800000000 uret=0 val0=0 val1=0
+downgrades: 2026-01-08T00:00:00Z h111 from status 2; 2026-01-08T00:00:00Z h112 from status 2; 2026-01-08T00:00:00Z h113 from status 2; 2026-01-08T00:00:00Z h114 from status 2; 2026-01-08T00:00:00Z leader from status 5; 2026-01-11T00:00:00Z f2 from status 3; 2026-01-11T00:00:00Z g21 from status 2
+48h0m0s later, the begin blocker: ok
+g21 delegates 3500 AXM to val1: ok
+  event ref_fee amount=175000000uaxm from=g21 to=f2
+  event ref_fee amount=35000000uaxm from=g21 to=leader
+--- g21 is back
+root: status=2 parent= active=true self=1275000000 team=232657500000 refs=[1 2 4 10 33 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=10000000 val0=1275000000 val1=0
+leader: status=5 parent=root active=true self=60520000000 team=154287500000 refs=[1 3 9 32 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=1/2/0/0/0 downgrade=2026-01-08T00:00:00Z | uaxm=1928857000000 uret=60000000 val0=60520000000 val1=0
+f2: status=3 parent=leader active=true self=10200000000 team=45125000000 refs=[1 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1988210000000 uret=5000000 val0=10200000000 val1=0
+g21: status=2 parent=f2 active=true self=2975000000 team=11900000000 refs=[1 4 0 0 0 0 0 0 0 0 0 0 0 0 0] first=4 by3=0 teams=4/0/0/0/0 downgrade=- | uaxm=1992300000000 uret=0 val0=0 val1=2975000000
+downgrades: 2026-01-08T00:00:00Z h111 from status 2; 2026-01-08T00:00:00Z h112 from status 2; 2026-01-08T00:00:00Z h113 from status 2; 2026-01-08T00:00:00Z h114 from status 2; 2026-01-08T00:00:00Z leader from status 5
+supply: uaxm=141961386500000 uret=154000000
+48h0m1s later, the begin blocker: ok
+--- seven days after the leg shrank
+leader: status=4 parent=root active=true self=60520000000 team=154287500000 refs=[1 3 9 32 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=1/2/0/0/0 downgrade=- | uaxm=1928857000000 uret=60000000 val0=60520000000 val1=0
+h111: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996000000000 uret=0 val0=0 val1=0
+h112: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=0
+h113: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=0
+h114: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996500000000 uret=0 val0=0 val1=0
+downgrades: 
+h111 cancels the undelegation of 1500 AXM: ok
+--- h111 is back
+root: status=2 parent= active=true self=1275000000 team=234157500000 refs=[1 2 4 10 34 1 1 1 1 1 1 1 1 1 1] first=2 by3=1 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=10000000 val0=1275000000 val1=0
+leader: status=4 parent=root active=true self=60520000000 team=155787500000 refs=[1 3 9 33 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=1/2/0/0/0 downgrade=- | uaxm=1928857000000 uret=60000000 val0=60520000000 val1=0
+f1: status=3 parent=leader active=true self=10200000000 team=34225000000 refs=[1 3 9 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=2 teams=3/0/0/0/0 downgrade=- | uaxm=1988005000000 uret=0 val0=10200000000 val1=0
+g11: status=2 parent=f1 active=true self=2975000000 team=1500000000 refs=[1 1 0 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1996525000000 uret=0 val0=0 val1=2975000000
+h111: status=2 parent=g11 active=true self=1500000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1996000000000 uret=0 val0=1500000000 val1=0
+f3 undelegates 10200000000uaxm from val0: ok
+f3 undelegates 1000000000uaxm from val1: ok
+--- f3 left
+root: status=2 parent= active=true self=1275000000 team=222957500000 refs=[1 2 3 10 34 1 1 1 1 1 1 1 1 1 1] first=2 by3=0 teams=1/1/0/0/0 downgrade=- | uaxm=2002510000000 uret=10000000 val0=1275000000 val1=0
+leader: status=4 parent=root active=true self=60520000000 team=144587500000 refs=[1 2 9 33 0 0 0 0 0 0 0 0 0 0 0] first=2 by3=2 teams=1/1/0/0/0 downgrade=2026-01-15T00:00:01Z | uaxm=1928857000000 uret=60000000 val0=60520000000 val1=0
+f3: status=3 parent=leader active=false self=0 team=44837500000 refs=[0 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=2026-01-15T00:00:01Z | uaxm=1987002500000 uret=0 val0=0 val1=0
+downgrades: 2026-01-15T00:00:01Z f3 from status 3; 2026-01-15T00:00:01Z leader from status 4
+168h0m1s later, the begin blocker: ok
+--- seven days after f3 left
+leader: status=3 parent=root active=true self=60520000000 team=144587500000 refs=[1 2 9 33 0 0 0 0 0 0 0 0 0 0 0] first=2 by3=2 teams=1/1/0/0/0 downgrade=2026-01-22T00:00:02Z | uaxm=1928857000000 uret=60000000 val0=60520000000 val1=0
+f3: status=2 parent=leader active=false self=0 team=44837500000 refs=[0 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=2026-01-22T00:00:02Z | uaxm=1987002500000 uret=0 val0=0 val1=0
+downgrades: 2026-01-22T00:00:02Z f3 from status 2; 2026-01-22T00:00:02Z leader from status 3
+168h0m1s later, the begin blocker: ok
+--- fourteen days after f3 left
+leader: status=2 parent=root active=true self=60520000000 team=144587500000 refs=[1 2 9 33 0 0 0 0 0 0 0 0 0 0 0] first=2 by3=2 teams=1/1/0/0/0 downgrade=- | uaxm=1928857000000 uret=60000000 val0=60520000000 val1=0
+f3: status=1 parent=leader active=false self=0 team=44837500000 refs=[0 3 12 0 0 0 0 0 0 0 0 0 0 0 0] first=3 by3=3 teams=3/0/0/0/0 downgrade=- | uaxm=1987002500000 uret=0 val0=0 val1=0
+downgrades: 
+m1 delegates 5000 AXM to val0: ok
+  event ref_fee amount=250000000uaxm from=m1 to=root
+m1 asks to move its stake to m2: ok
+the government confirms the move: ok
+c01 burns a partner fee of 3 AXM: ok
+x1 registers under c16: ok
+x1 delegates 100 AXM to val0: ok
+  event ref_fee amount=5000000uaxm from=x1 to=c16
+  event ref_fee amount=1000000uaxm from=x1 to=c15
+--- the end of the scenario
+root: status=2 parent= active=true self=1275000000 team=227207500000 refs=[1 3 3 10 34 1 1 1 1 1 1 1 1 1 1] first=3 by3=0 teams=2/1/0/0/0 downgrade=- | uaxm=2002760000000 uret=10000000 val0=1275000000 val1=0
+c01: status=2 parent=root active=true self=1275000000 team=17850000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 1] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998587000000 uret=0 val0=1275000000 val1=0
+c03: status=2 parent=c02 active=true self=1275000000 team=17560000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 1 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c04: status=2 parent=c03 active=true self=1275000000 team=16285000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 1 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c05: status=2 parent=c04 active=true self=1275000000 team=15010000000 refs=[1 1 1 1 1 1 1 1 1 1 1 1 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c06: status=2 parent=c05 active=true self=1275000000 team=13735000000 refs=[1 1 1 1 1 1 1 1 1 1 1 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c07: status=2 parent=c06 active=true self=1275000000 team=12460000000 refs=[1 1 1 1 1 1 1 1 1 1 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c08: status=2 parent=c07 active=true self=1275000000 team=11185000000 refs=[1 1 1 1 1 1 1 1 1 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c09: status=2 parent=c08 active=true self=1275000000 team=9910000000 refs=[1 1 1 1 1 1 1 1 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c10: status=2 parent=c09 active=true self=1275000000 team=8635000000 refs=[1 1 1 1 1 1 1 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c11: status=2 parent=c10 active=true self=1275000000 team=7360000000 refs=[1 1 1 1 1 1 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c12: status=2 parent=c11 active=true self=1275000000 team=6085000000 refs=[1 1 1 1 1 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c13: status=2 parent=c12 active=true self=1275000000 team=4810000000 refs=[1 1 1 1 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=0 val0=1275000000 val1=0
+c14: status=2 parent=c13 active=true self=1275000000 team=3535000000 refs=[1 1 1 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998590000000 uret=9000000 val0=1275000000 val1=0
+c15: status=2 parent=c14 active=true self=1275000000 team=2260000000 refs=[1 1 0 0 0 0 0 0 0 0 0 0 0 0 0] first=1 by3=0 teams=1/0/0/0/0 downgrade=- | uaxm=1998576000000 uret=45000000 val0=1275000000 val1=0
+c16: status=2 parent=c15 active=true self=2175000000 team=85000000 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1997605000000 uret=0 val0=2175000000 val1=0
+m1: status=2 parent=root active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=2026-01-29T00:00:03Z | uaxm=1995000000000 uret=0 val0=0 val1=0
+m2: status=2 parent=root active=true self=4250000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=2000000000000 uret=0 val0=4250000000 val1=0
+x1: status=1 parent=c16 active=false self=85000000 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1999900000000 uret=0 val0=85000000 val1=0
+downgrades: 2026-01-29T00:00:03Z m1 from status 2
+supply: uaxm=141960874500000 uret=154000000
+--- the first block of a chain started from the export
+h111: status=2 parent=g11 active=true self=1500000000 team=0 refs=[1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1997710000000 uret=0 val0=1500000000 val1=0
+h112: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1999177500000 uret=0 val0=0 val1=0
+h113: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1999177500000 uret=0 val0=0 val1=0
+h114: status=1 parent=g11 active=false self=0 team=0 refs=[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] first=0 by3=0 teams=0/0/0/0/0 downgrade=- | uaxm=1999177500000 uret=0 val0=0 val1=0
+supply: uaxm=141959792000000 uret=154000000

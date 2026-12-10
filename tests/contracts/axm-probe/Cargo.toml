@@ -1,0 +1,22 @@
+[package]
+name = "axm-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Test contract of axm-node: the referral module and every CosmWasm capability of the chain"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+overflow-checks = true
+
+[dependencies]
+# the version libwasmvm of the chain is built with; cosmwasm_2_2 turns on every capability below it
+cosmwasm-std = { version = "=2.3.7", default-features = false, features = ["std", "iterator", "staking", "stargate", "cosmwasm_2_2"] }
+serde = { version = "1", default-features = false, features = ["derive"] }

@@ -115,7 +115,7 @@ func ParseFraction(s string) (Fraction, error) {
 		pattern = regexp.MustCompile(`^(-?\d+)(?:/(\d+))?$`)
 		match = pattern.FindStringSubmatch(s)
 		if len(match) == 0 {
-			return Fraction{}, fmt.Errorf("invalid fraction format, 'x%' or 'x/y' expected: " + s)
+			return Fraction{}, fmt.Errorf("invalid fraction format, 'x%%' or 'x/y' expected: %s", s)
 		}
 		if len(match) > 2 && len(match[2]) > 0 {
 			err = denom.UnmarshalText([]byte(match[2]))

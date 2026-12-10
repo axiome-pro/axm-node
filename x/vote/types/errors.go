@@ -17,4 +17,5 @@ var (
 	ErrRespondentNotAllowed      = sdkerrors.Register(ModuleName, 9, "poll requirements don't match")
 	ErrInvalidSigner             = sdkerrors.Register(ModuleName, 10, "invalid signer for proposed message")
 	ErrUnroutableProposalMsg     = sdkerrors.Register(ModuleName, 11, "no route for proposed message")
+	ErrPollsDisabled             = sdkerrors.Register(ModuleName, 12, "polls are disabled")
 )

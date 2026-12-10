@@ -7,8 +7,8 @@ import (
 
 	abci "github.com/cometbft/cometbft/abci/types"
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
 
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
@@ -55,8 +55,8 @@ func TestAllocateTokensToValidatorWithCommission(t *testing.T) {
 
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	// create validator (commission is the module-wide rate, 30% by default)
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 	stakingKeeper.EXPECT().ValidatorByConsAddr(gomock.Any(), sdk.GetConsAddress(valConsPk0)).Return(val, nil).AnyTimes()
 	bankKeeper.EXPECT().BurnCoins(gomock.Any(), "distribution", gomock.Any()).Return(nil).AnyTimes()
@@ -72,12 +72,12 @@ func TestAllocateTokensToValidatorWithCommission(t *testing.T) {
 
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valBz)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(3, 2)}}, valCommission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(3)}}, valCommission.Commission)
 
 	// check current rewards
 	currentRewards, err := distrKeeper.GetValidatorCurrentRewards(ctx, valBz)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(997, 2)}}, currentRewards.Rewards)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(7)}}, currentRewards.Rewards)
 }
 
 func TestAllocateTokensToManyValidators(t *testing.T) {
@@ -112,15 +112,15 @@ func TestAllocateTokensToManyValidators(t *testing.T) {
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr0 := sdk.ValAddress(valConsAddr0)
-	val0, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val0, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 	stakingKeeper.EXPECT().ValidatorByConsAddr(gomock.Any(), sdk.GetConsAddress(valConsPk0)).Return(val0, nil).AnyTimes()
 
-	// create second validator with 0% commission
+	// create second validator
 	valAddr1 := sdk.ValAddress(valConsAddr1)
-	val1, err := distrtestutil.CreateValidator(valConsPk1, math.NewInt(100))
+	val1, err := distrtestutil.CreateValidator(valConsPk1, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 	stakingKeeper.EXPECT().ValidatorByConsAddr(gomock.Any(), sdk.GetConsAddress(valConsPk1)).Return(val1, nil).AnyTimes()
 
@@ -177,7 +177,7 @@ func TestAllocateTokensToManyValidators(t *testing.T) {
 	}
 	require.NoError(t, distrKeeper.AllocateTokens(ctx, 200, votes))
 
-	// 98 outstanding rewards (100 less 2 to community pool)
+	// 30% of the 100 fee is burned, the remaining 70 is split equally: 35 outstanding each
 	val0OutstandingRewards, err = distrKeeper.GetValidatorOutstandingRewards(ctx, valAddr0)
 	require.NoError(t, err)
 	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(35, 0)}}, val0OutstandingRewards.Rewards)
@@ -186,27 +186,27 @@ func TestAllocateTokensToManyValidators(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(35, 0)}}, val1OutstandingRewards.Rewards)
 
-	// 2 community pool coins
+	// nothing goes to the community pool (community tax is 0)
 	feePool, err = distrKeeper.FeePool.Get(ctx)
 	require.NoError(t, err)
 	require.Equal(t, sdk.DecCoins(nil), feePool.CommunityPool)
 
-	// 50% commission for first proposer, (0.5 * 98%) * 100 / 2 = 23.25
+	// 30% commission: 0.3 * 35 = 10.5
 	val0Commission, err = distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr0)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(105, 3)}}, val0Commission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(105, 1)}}, val0Commission.Commission)
 
 	val1Commission, err = distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr1)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(105, 3)}}, val1Commission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(105, 1)}}, val1Commission.Commission)
 
 	val0CurrentRewards, err = distrKeeper.GetValidatorCurrentRewards(ctx, valAddr0)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(34895, 3)}}, val0CurrentRewards.Rewards)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(245, 1)}}, val0CurrentRewards.Rewards)
 
 	val1CurrentRewards, err = distrKeeper.GetValidatorCurrentRewards(ctx, valAddr1)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(34895, 3)}}, val1CurrentRewards.Rewards)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(245, 1)}}, val1CurrentRewards.Rewards)
 }
 
 func TestAllocateTokensTruncation(t *testing.T) {
@@ -243,13 +243,13 @@ func TestAllocateTokensTruncation(t *testing.T) {
 
 	// create validator with 10% commission
 	valAddr0 := sdk.ValAddress(valConsAddr0)
-	val0, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val0, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 	stakingKeeper.EXPECT().ValidatorByConsAddr(gomock.Any(), sdk.GetConsAddress(valConsPk0)).Return(val0, nil).AnyTimes()
 
 	// create second validator with 10% commission
 	valAddr1 := sdk.ValAddress(valConsAddr1)
-	val1, err := distrtestutil.CreateValidator(valConsPk1, math.NewInt(100))
+	val1, err := distrtestutil.CreateValidator(valConsPk1, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 	stakingKeeper.EXPECT().ValidatorByConsAddr(gomock.Any(), sdk.GetConsAddress(valConsPk1)).Return(val1, nil).AnyTimes()
 

@@ -2,6 +2,7 @@ package simulation
 
 import (
 	"bytes"
+	"cosmossdk.io/math"
 	"fmt"
 	"math/rand"
 
@@ -17,6 +18,7 @@ import (
 )
 
 // Simulation operation weights constants
+// will be removed in the future
 const (
 	DefaultWeightMsgCreateValidator           int = 100
 	DefaultWeightMsgEditValidator             int = 5
@@ -34,6 +36,7 @@ const (
 )
 
 // WeightedOperations returns all the operations from the module with their respective weights
+// migrate to the msg factories instead, this method will be removed in the future
 func WeightedOperations(
 	appParams simtypes.AppParams,
 	cdc codec.JSONCodec,
@@ -104,6 +107,7 @@ func WeightedOperations(
 }
 
 // SimulateMsgCreateValidator generates a MsgCreateValidator with random values
+// migrate to the msg factories instead, this method will be removed in the future
 func SimulateMsgCreateValidator(
 	txGen client.TxConfig,
 	ak types.AccountKeeper,
@@ -162,7 +166,22 @@ func SimulateMsgCreateValidator(
 			simtypes.RandStringOfLength(r, 10),
 		)
 
-		msg, err := types.NewMsgCreateValidator(address.String(), simAccount.ConsKey.PubKey(), selfDelegation, description)
+		minCommissionRate, err := k.MinCommissionRate(ctx)
+		if err != nil {
+			return simtypes.NoOpMsg(types.ModuleName, msgType, "unable to get min commission rate"), nil, err
+		}
+
+		maxCommission := math.LegacyNewDecWithPrec(int64(simtypes.RandIntBetween(r, 0, 100)), 2)
+		if maxCommission.LT(minCommissionRate) {
+			maxCommission = minCommissionRate
+		}
+		commission := types.NewCommissionRates(
+			randomDecBetween(r, minCommissionRate, maxCommission),
+			maxCommission,
+			randomDecBetween(r, math.LegacyZeroDec(), maxCommission),
+		)
+
+		msg, err := types.NewMsgCreateValidator(address.String(), simAccount.ConsKey.PubKey(), selfDelegation, description, commission)
 		if err != nil {
 			return simtypes.NoOpMsg(types.ModuleName, sdk.MsgTypeURL(msg), "unable to create CreateValidator message"), nil, err
 		}
@@ -184,6 +203,7 @@ func SimulateMsgCreateValidator(
 }
 
 // SimulateMsgEditValidator generates a MsgEditValidator with random values
+// migrate to the msg factories instead, this method will be removed in the future
 func SimulateMsgEditValidator(
 	txGen client.TxConfig,
 	ak types.AccountKeeper,
@@ -211,6 +231,22 @@ func SimulateMsgEditValidator(
 
 		address := val.GetOperator()
 
+		minCommissionRate, err := k.MinCommissionRate(ctx)
+		if err != nil {
+			return simtypes.NoOpMsg(types.ModuleName, msgType, "unable to get min commission rate"), nil, err
+		}
+
+		if val.Commission.MaxRate.LT(minCommissionRate) {
+			return simtypes.NoOpMsg(types.ModuleName, msgType, "max commission rate is below the min commission rate"), nil, nil
+		}
+
+		newCommissionRate := randomDecBetween(r, minCommissionRate, val.Commission.MaxRate)
+
+		if err := val.Commission.ValidateNewRate(newCommissionRate, ctx.BlockHeader().Time); err != nil {
+			// skip as the commission is invalid
+			return simtypes.NoOpMsg(types.ModuleName, msgType, "invalid commission rate"), nil, nil
+		}
+
 		bz, err := k.ValidatorAddressCodec().StringToBytes(val.GetOperator())
 		if err != nil {
 			return simtypes.NoOpMsg(types.ModuleName, msgType, "error getting validator address bytes"), nil, err
@@ -232,7 +268,7 @@ func SimulateMsgEditValidator(
 			simtypes.RandStringOfLength(r, 10),
 		)
 
-		msg := types.NewMsgEditValidator(address, description)
+		msg := types.NewMsgEditValidator(address, description, &newCommissionRate)
 
 		txCtx := simulation.OperationInput{
 			R:               r,
@@ -253,6 +289,7 @@ func SimulateMsgEditValidator(
 }
 
 // SimulateMsgDelegate generates a MsgDelegate with random values
+// migrate to the msg factories instead, this method will be removed in the future
 func SimulateMsgDelegate(
 	txGen client.TxConfig,
 	ak types.AccountKeeper,
@@ -331,6 +368,7 @@ func SimulateMsgDelegate(
 }
 
 // SimulateMsgUndelegate generates a MsgUndelegate with random values
+// migrate to the msg factories instead, this method will be removed in the future
 func SimulateMsgUndelegate(
 	txGen client.TxConfig,
 	ak types.AccountKeeper,
@@ -446,6 +484,7 @@ func SimulateMsgUndelegate(
 }
 
 // SimulateMsgCancelUnbondingDelegate generates a MsgCancelUnbondingDelegate with random values
+// migrate to the msg factories instead, this method will be removed in the future
 func SimulateMsgCancelUnbondingDelegate(
 	txGen client.TxConfig,
 	ak types.AccountKeeper,
@@ -546,6 +585,7 @@ func SimulateMsgCancelUnbondingDelegate(
 }
 
 // SimulateMsgBeginRedelegate generates a MsgBeginRedelegate with random values
+// migrate to the msg factories instead, this method will be removed in the future
 func SimulateMsgBeginRedelegate(
 	txGen client.TxConfig,
 	ak types.AccountKeeper,
@@ -634,6 +674,9 @@ func SimulateMsgBeginRedelegate(
 		if redAmt.IsZero() {
 			return simtypes.NoOpMsg(types.ModuleName, msgType, "amount is zero"), nil, nil
 		}
+		if totalBond.Sub(redAmt).IsZero() {
+			return simtypes.NoOpMsg(types.ModuleName, msgType, "can not redelegate all"), nil, nil
+		}
 
 		// check if the shares truncate to zero
 		shares, err := srcVal.SharesFromTokens(redAmt)
@@ -689,4 +732,12 @@ func SimulateMsgBeginRedelegate(
 
 		return simulation.GenAndDeliverTxWithRandFees(txCtx)
 	}
+}
+
+// randomDecBetween returns a random decimal in [low, high].
+func randomDecBetween(r *rand.Rand, low, high math.LegacyDec) math.LegacyDec {
+	if !high.GT(low) {
+		return low
+	}
+	return low.Add(simtypes.RandomDecAmount(r, high.Sub(low)))
 }

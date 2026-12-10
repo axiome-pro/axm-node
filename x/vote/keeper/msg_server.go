@@ -48,16 +48,16 @@ func (ms MsgServer) Vote(ctx context.Context, msg *types.MsgVote) (*types.MsgVot
 	return &types.MsgVoteResponse{}, nil
 }
 
-func (ms MsgServer) StartPoll(ctx context.Context, msg *types.MsgStartPoll) (*types.MsgStartPollResponse, error) {
-	var (
-		sdkCtx = sdk.UnwrapSDKContext(ctx)
-		k      = Keeper(ms)
-	)
-	if err := k.StartPoll(sdkCtx, msg.Poll); err != nil {
-		return nil, err
-	}
-	util.TagTx(sdkCtx, types.ModuleName, msg)
-	return &types.MsgStartPollResponse{}, nil
+// StartPoll refuses every poll: polls are disabled.
+//
+// The message never did what it says. The keeper stored the poll under a key
+// that nothing reads, so no poll became the current one, could be answered or
+// ended; and it checked that the author named inside the poll is a member of the
+// government, while the transaction is signed by another field of the message,
+// so any account could send a poll in the name of a member. Nothing depends on
+// polls, so the message is refused until polls are written anew.
+func (ms MsgServer) StartPoll(context.Context, *types.MsgStartPoll) (*types.MsgStartPollResponse, error) {
+	return nil, types.ErrPollsDisabled
 }
 
 func (ms MsgServer) AnswerPoll(ctx context.Context, msg *types.MsgAnswerPoll) (*types.MsgAnswerPollResponse, error) {

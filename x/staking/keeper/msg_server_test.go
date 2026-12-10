@@ -1,10 +1,11 @@
 package keeper_test
 
 import (
+	stakingtestutil "github.com/axiome-pro/axm-node/x/staking/testutil"
 	"testing"
 	"time"
 
-	"github.com/golang/mock/gomock"
+	"go.uber.org/mock/gomock"
 
 	"cosmossdk.io/math"
 
@@ -52,6 +53,7 @@ func (s *KeeperTestSuite) TestMsgCreateValidator() {
 				ValidatorAddress: ValAddr.String(),
 				Pubkey:           pubkey,
 				Value:            sdk.NewInt64Coin("stake", 10000),
+				Commission:       stakingtestutil.DefaultCommission(),
 			},
 			expErr:    true,
 			expErrMsg: "empty description",
@@ -66,6 +68,7 @@ func (s *KeeperTestSuite) TestMsgCreateValidator() {
 				ValidatorAddress: sdk.AccAddress([]byte("invalid")).String(),
 				Pubkey:           pubkey,
 				Value:            sdk.NewInt64Coin("stake", 10000),
+				Commission:       stakingtestutil.DefaultCommission(),
 			},
 			expErr:    true,
 			expErrMsg: "invalid validator address",
@@ -80,6 +83,7 @@ func (s *KeeperTestSuite) TestMsgCreateValidator() {
 				ValidatorAddress: ValAddr.String(),
 				Pubkey:           nil,
 				Value:            sdk.NewInt64Coin("stake", 10000),
+				Commission:       stakingtestutil.DefaultCommission(),
 			},
 			expErr:    true,
 			expErrMsg: "empty validator public key",
@@ -94,6 +98,7 @@ func (s *KeeperTestSuite) TestMsgCreateValidator() {
 				ValidatorAddress: ValAddr.String(),
 				Pubkey:           pubkey,
 				Value:            sdk.NewInt64Coin("stake", 0),
+				Commission:       stakingtestutil.DefaultCommission(),
 			},
 			expErr:    true,
 			expErrMsg: "invalid delegation amount",
@@ -108,9 +113,45 @@ func (s *KeeperTestSuite) TestMsgCreateValidator() {
 				ValidatorAddress: ValAddr.String(),
 				Pubkey:           pubkey,
 				Value:            sdk.Coin{},
+				Commission:       stakingtestutil.DefaultCommission(),
 			},
 			expErr:    true,
 			expErrMsg: "invalid delegation amount",
+		},
+		{
+			name: "empty commission",
+			input: &stakingtypes.MsgCreateValidator{
+				Description:      stakingtypes.Description{Moniker: "NewValidator"},
+				ValidatorAddress: ValAddr.String(),
+				Pubkey:           pubkey,
+				Value:            sdk.NewInt64Coin("stake", 10000),
+			},
+			expErr:    true,
+			expErrMsg: "empty commission",
+		},
+		{
+			name: "commission rate above max rate",
+			input: &stakingtypes.MsgCreateValidator{
+				Description:      stakingtypes.Description{Moniker: "NewValidator"},
+				ValidatorAddress: ValAddr.String(),
+				Pubkey:           pubkey,
+				Value:            sdk.NewInt64Coin("stake", 10000),
+				Commission:       stakingtypes.NewCommissionRates(math.LegacyNewDecWithPrec(8, 1), math.LegacyNewDecWithPrec(7, 1), math.LegacyNewDecWithPrec(1, 2)),
+			},
+			expErr:    true,
+			expErrMsg: "commission cannot be more than the max rate",
+		},
+		{
+			name: "commission rate below min commission rate",
+			input: &stakingtypes.MsgCreateValidator{
+				Description:      stakingtypes.Description{Moniker: "NewValidator"},
+				ValidatorAddress: ValAddr.String(),
+				Pubkey:           pubkey,
+				Value:            sdk.NewInt64Coin("stake", 10000),
+				Commission:       stakingtypes.NewCommissionRates(math.LegacyNewDecWithPrec(4, 2), math.LegacyNewDecWithPrec(7, 1), math.LegacyNewDecWithPrec(1, 2)),
+			},
+			expErr:    true,
+			expErrMsg: "cannot set validator commission to less than minimum rate",
 		},
 		{
 			name: "valid msg",
@@ -126,12 +167,12 @@ func (s *KeeperTestSuite) TestMsgCreateValidator() {
 				ValidatorAddress: ValAddr.String(),
 				Pubkey:           pubkey,
 				Value:            sdk.NewInt64Coin("stake", 10000),
+				Commission:       stakingtestutil.DefaultCommission(),
 			},
 			expErr: false,
 		},
 	}
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.CreateValidator(ctx, tc.input)
 			if tc.expErr {
@@ -155,12 +196,17 @@ func (s *KeeperTestSuite) TestMsgEditValidator() {
 	pk := ed25519.GenPrivKey().PubKey()
 	require.NotNil(pk)
 
-	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, sdk.NewCoin("stake", math.NewInt(10)), stakingtypes.Description{Moniker: "NewVal"})
+	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, sdk.NewCoin("stake", math.NewInt(10)), stakingtypes.Description{Moniker: "NewVal"}, stakingtestutil.DefaultCommission())
 	require.NoError(err)
 
 	res, err := msgServer.CreateValidator(ctx, msg)
 	require.NoError(err)
 	require.NotNil(res)
+
+	rateOf := func(rate string) *math.LegacyDec {
+		dec := math.LegacyMustNewDecFromStr(rate)
+		return &dec
+	}
 
 	testCases := []struct {
 		name      string
@@ -204,6 +250,104 @@ func (s *KeeperTestSuite) TestMsgEditValidator() {
 			expErrMsg: "validator does not exist",
 		},
 		{
+			name: "commission rate greater than 1",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("1.1"),
+			},
+			expErr:    true,
+			expErrMsg: "commission rate must be between 0 and 1",
+		},
+		{
+			name: "empty commission rate",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   &math.LegacyDec{},
+			},
+			expErr:    true,
+			expErrMsg: "commission rate must be set",
+		},
+		{
+			name: "negative commission rate",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("-0.1"),
+			},
+			expErr:    true,
+			expErrMsg: "commission rate must be between 0 and 1",
+		},
+		{
+			name: "commission rate below min commission rate",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("0.04"),
+			},
+			expErr:    true,
+			expErrMsg: "commission rate cannot be less than the min commission rate",
+		},
+		{
+			name: "commission rate above max rate",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("0.75"),
+			},
+			expErr:    true,
+			expErrMsg: "commission cannot be more than the max rate",
+		},
+		{
+			name: "commission increase above max change rate",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("0.35"),
+			},
+			expErr:    true,
+			expErrMsg: "commission cannot be changed more than max change rate",
+		},
+		{
+			name: "commission changed within 24h of creation",
+			ctx:  ctx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("0.29"),
+			},
+			expErr:    true,
+			expErrMsg: "commission cannot be changed more than once in 24h",
+		},
+		{
+			name: "valid commission decrease",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("0.1"),
+			},
+			expErr: false,
+		},
+		{
+			name: "commission changed twice within 24h",
+			ctx:  newCtx,
+			input: &stakingtypes.MsgEditValidator{
+				Description:      stakingtypes.Description{Moniker: "TestValidator"},
+				ValidatorAddress: ValAddr.String(),
+				CommissionRate:   rateOf("0.11"),
+			},
+			expErr:    true,
+			expErrMsg: "commission cannot be changed more than once in 24h",
+		},
+		{
 			name: "valid msg",
 			ctx:  newCtx,
 			input: &stakingtypes.MsgEditValidator{
@@ -220,7 +364,6 @@ func (s *KeeperTestSuite) TestMsgEditValidator() {
 		},
 	}
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.EditValidator(tc.ctx, tc.input)
 			if tc.expErr {
@@ -231,6 +374,13 @@ func (s *KeeperTestSuite) TestMsgEditValidator() {
 			}
 		})
 	}
+
+	// the valid decrease is stored with the time it was made
+	validator, err := s.stakingKeeper.GetValidator(ctx, ValAddr)
+	require.NoError(err)
+	require.Equal(math.LegacyNewDecWithPrec(1, 1), validator.Commission.Rate)
+	require.Equal(newCtx.BlockTime().UTC(), validator.Commission.UpdateTime.UTC())
+	require.Equal(math.LegacyNewDecWithPrec(7, 1), validator.Commission.MaxRate)
 }
 
 func (s *KeeperTestSuite) TestMsgDelegate() {
@@ -241,7 +391,7 @@ func (s *KeeperTestSuite) TestMsgDelegate() {
 	pk := ed25519.GenPrivKey().PubKey()
 	require.NotNil(pk)
 
-	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, sdk.NewCoin("stake", math.NewInt(10)), stakingtypes.Description{Moniker: "NewVal"})
+	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, sdk.NewCoin("stake", math.NewInt(10)), stakingtypes.Description{Moniker: "NewVal"}, stakingtestutil.DefaultCommission())
 	require.NoError(err)
 
 	res, err := msgServer.CreateValidator(ctx, msg)
@@ -336,7 +486,6 @@ func (s *KeeperTestSuite) TestMsgDelegate() {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.Delegate(ctx, tc.input)
 			if tc.expErr {
@@ -365,14 +514,14 @@ func (s *KeeperTestSuite) TestMsgBeginRedelegate() {
 
 	amt := sdk.Coin{Denom: sdk.DefaultBondDenom, Amount: keeper.TokensFromConsensusPower(s.ctx, int64(100))}
 
-	msg, err := stakingtypes.NewMsgCreateValidator(srcValAddr.String(), pk, amt, stakingtypes.Description{Moniker: "NewVal"})
+	msg, err := stakingtypes.NewMsgCreateValidator(srcValAddr.String(), pk, amt, stakingtypes.Description{Moniker: "NewVal"}, stakingtestutil.DefaultCommission())
 	require.NoError(err)
 	res, err := msgServer.CreateValidator(ctx, msg)
 	require.NoError(err)
 	require.NotNil(res)
 	s.bankKeeper.EXPECT().DelegateCoinsFromAccountToModule(gomock.Any(), addr2, stakingtypes.NotBondedPoolName, gomock.Any()).AnyTimes()
 
-	msg, err = stakingtypes.NewMsgCreateValidator(dstValAddr.String(), dstPk, amt, stakingtypes.Description{Moniker: "NewVal"})
+	msg, err = stakingtypes.NewMsgCreateValidator(dstValAddr.String(), dstPk, amt, stakingtypes.Description{Moniker: "NewVal"}, stakingtestutil.DefaultCommission())
 	require.NoError(err)
 
 	res, err = msgServer.CreateValidator(ctx, msg)
@@ -503,7 +652,6 @@ func (s *KeeperTestSuite) TestMsgBeginRedelegate() {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.BeginRedelegate(ctx, tc.input)
 			if tc.expErr {
@@ -526,7 +674,7 @@ func (s *KeeperTestSuite) TestMsgUndelegate() {
 
 	amt := sdk.Coin{Denom: sdk.DefaultBondDenom, Amount: keeper.TokensFromConsensusPower(s.ctx, int64(100))}
 
-	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, amt, stakingtypes.Description{Moniker: "NewVal"})
+	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, amt, stakingtypes.Description{Moniker: "NewVal"}, stakingtestutil.DefaultCommission())
 	require.NoError(err)
 	res, err := msgServer.CreateValidator(ctx, msg)
 	require.NoError(err)
@@ -626,7 +774,6 @@ func (s *KeeperTestSuite) TestMsgUndelegate() {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.Undelegate(ctx, tc.input)
 			if tc.expErr {
@@ -650,7 +797,7 @@ func (s *KeeperTestSuite) TestMsgCancelUnbondingDelegation() {
 
 	s.bankKeeper.EXPECT().DelegateCoinsFromAccountToModule(gomock.Any(), Addr, stakingtypes.NotBondedPoolName, gomock.Any()).AnyTimes()
 
-	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, amt, stakingtypes.Description{Moniker: "NewVal"})
+	msg, err := stakingtypes.NewMsgCreateValidator(ValAddr.String(), pk, amt, stakingtypes.Description{Moniker: "NewVal"}, stakingtestutil.DefaultCommission())
 	require.NoError(err)
 	res, err := msgServer.CreateValidator(ctx, msg)
 	require.NoError(err)
@@ -787,7 +934,6 @@ func (s *KeeperTestSuite) TestMsgCancelUnbondingDelegation() {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.CancelUnbondingDelegation(ctx, tc.input)
 			if tc.expErr {
@@ -890,7 +1036,6 @@ func (s *KeeperTestSuite) TestMsgUpdateParams() {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		s.T().Run(tc.name, func(t *testing.T) {
 			_, err := msgServer.UpdateParams(ctx, tc.input)
 			if tc.expErr {
@@ -900,5 +1045,53 @@ func (s *KeeperTestSuite) TestMsgUpdateParams() {
 				require.NoError(err)
 			}
 		})
+	}
+}
+
+// Raising min_commission_rate lifts every validator charging less, including
+// its max rate where needed; lowering it changes nothing.
+func (s *KeeperTestSuite) TestMsgUpdateParamsLiftsCommissions() {
+	ctx, keeper, msgServer := s.ctx, s.stakingKeeper, s.msgServer
+	require := s.Require()
+	dec := math.LegacyMustNewDecFromStr
+
+	commissions := []stakingtypes.Commission{
+		stakingtypes.NewCommission(dec("0.3"), dec("0.7"), dec("0.01")),  // above the new minimum
+		stakingtypes.NewCommission(dec("0.05"), dec("0.5"), dec("0.01")), // rate below
+		stakingtypes.NewCommission(dec("0.05"), dec("0.1"), dec("0.01")), // rate and max rate below
+	}
+	addrs := make([]sdk.ValAddress, len(commissions))
+	for i, commission := range commissions {
+		addrs[i] = sdk.ValAddress(PKs[i].Address().Bytes())
+		validator := stakingtestutil.NewValidator(s.T(), addrs[i], PKs[i])
+		validator.Commission = commission
+		require.NoError(keeper.SetValidator(ctx, validator))
+	}
+	commissionOf := func(i int) stakingtypes.Commission {
+		validator, err := keeper.GetValidator(ctx, addrs[i])
+		require.NoError(err)
+		return validator.Commission
+	}
+
+	params := stakingtypes.DefaultParams()
+	params.MinCommissionRate = dec("0.2")
+	_, err := msgServer.UpdateParams(ctx, &stakingtypes.MsgUpdateParams{Authority: keeper.GetAuthority(), Params: params})
+	require.NoError(err)
+
+	want := []stakingtypes.Commission{
+		commissions[0],
+		stakingtypes.NewCommission(dec("0.2"), dec("0.5"), dec("0.01")),
+		stakingtypes.NewCommission(dec("0.2"), dec("0.2"), dec("0.01")),
+	}
+	for i := range want {
+		require.True(want[i].Equal(commissionOf(i)), "validator %d: %s", i, commissionOf(i))
+		require.NoError(commissionOf(i).Validate())
+	}
+
+	params.MinCommissionRate = dec("0.05")
+	_, err = msgServer.UpdateParams(ctx, &stakingtypes.MsgUpdateParams{Authority: keeper.GetAuthority(), Params: params})
+	require.NoError(err)
+	for i := range want {
+		require.True(want[i].Equal(commissionOf(i)), "validator %d after lowering: %s", i, commissionOf(i))
 	}
 }

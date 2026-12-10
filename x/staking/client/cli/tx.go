@@ -76,7 +76,9 @@ Where validator.json contains:
 	"website": "validator's (optional) website",
 	"security": "validator's (optional) security contact email",
 	"details": "validator's (optional) details",
-	"min-self-delegation": "1"
+	"commission-rate": "0.1",
+	"commission-max-rate": "0.2",
+	"commission-max-change-rate": "0.01"
 }
 
 where we can get the pubkey using "%s tendermint show-validator"
@@ -110,8 +112,6 @@ where we can get the pubkey using "%s tendermint show-validator"
 	cmd.Flags().String(FlagNodeID, "", "The node's ID")
 	flags.AddTxFlagsToCmd(cmd)
 
-	_ = cmd.MarkFlagRequired(flags.FlagFrom)
-
 	return cmd
 }
 
@@ -133,18 +133,31 @@ func NewEditValidatorCmd(ac address.Codec) *cobra.Command {
 			details, _ := cmd.Flags().GetString(FlagDetails)
 			description := types.NewDescription(moniker, identity, website, security, details)
 
+			var newRate *math.LegacyDec
+
+			commissionRate, _ := cmd.Flags().GetString(FlagCommissionRate)
+			if commissionRate != "" {
+				rate, err := math.LegacyNewDecFromStr(commissionRate)
+				if err != nil {
+					return fmt.Errorf("invalid new commission rate: %w", err)
+				}
+
+				newRate = &rate
+			}
+
 			valAddr, err := ac.BytesToString(clientCtx.GetFromAddress())
 			if err != nil {
 				return err
 			}
 
-			msg := types.NewMsgEditValidator(valAddr, description)
+			msg := types.NewMsgEditValidator(valAddr, description, newRate)
 
 			return tx.GenerateOrBroadcastTxCLI(clientCtx, cmd.Flags(), msg)
 		},
 	}
 
 	cmd.Flags().AddFlagSet(flagSetDescriptionEdit())
+	cmd.Flags().AddFlagSet(flagSetCommissionUpdate())
 	flags.AddTxFlagsToCmd(cmd)
 
 	return cmd
@@ -366,7 +379,7 @@ func newBuildCreateValidatorMsg(clientCtx client.Context, txf tx.Factory, fs *fl
 		return txf, nil, err
 	}
 	msg, err := types.NewMsgCreateValidator(
-		valStr, val.PubKey, val.Amount, description,
+		valStr, val.PubKey, val.Amount, description, val.CommissionRates,
 	)
 
 	if err != nil {
@@ -402,6 +415,7 @@ func CreateValidatorMsgFlagSet(ipDefault string) (fs *flag.FlagSet, defaultsDesc
 	fsCreateValidator.String(FlagSecurityContact, "", "The validator's (optional) security contact email")
 	fsCreateValidator.String(FlagDetails, "", "The validator's (optional) details")
 	fsCreateValidator.String(FlagIdentity, "", "The (optional) identity signature (ex. UPort or Keybase)")
+	fsCreateValidator.AddFlagSet(FlagSetCommissionCreate())
 	fsCreateValidator.AddFlagSet(FlagSetAmount())
 	fsCreateValidator.AddFlagSet(FlagSetPublicKey())
 
@@ -424,6 +438,10 @@ type TxCreateValidatorConfig struct {
 	Moniker string
 
 	Amount string
+
+	CommissionRate          string
+	CommissionMaxRate       string
+	CommissionMaxChangeRate string
 
 	PubKey cryptotypes.PubKey
 
@@ -477,6 +495,21 @@ func PrepareConfigForTxCreateValidator(flagSet *flag.FlagSet, moniker, nodeID, c
 		return c, err
 	}
 
+	c.CommissionRate, err = flagSet.GetString(FlagCommissionRate)
+	if err != nil {
+		return c, err
+	}
+
+	c.CommissionMaxRate, err = flagSet.GetString(FlagCommissionMaxRate)
+	if err != nil {
+		return c, err
+	}
+
+	c.CommissionMaxChangeRate, err = flagSet.GetString(FlagCommissionMaxChangeRate)
+	if err != nil {
+		return c, err
+	}
+
 	c.IP = ip
 	c.P2PPort = p2pPort
 	c.Website = website
@@ -493,6 +526,18 @@ func PrepareConfigForTxCreateValidator(flagSet *flag.FlagSet, moniker, nodeID, c
 
 	if c.Amount == "" {
 		c.Amount = defaultAmount
+	}
+
+	if c.CommissionRate == "" {
+		c.CommissionRate = defaultCommissionRate
+	}
+
+	if c.CommissionMaxRate == "" {
+		c.CommissionMaxRate = defaultCommissionMaxRate
+	}
+
+	if c.CommissionMaxChangeRate == "" {
+		c.CommissionMaxChangeRate = defaultCommissionMaxChangeRate
 	}
 
 	return c, nil
@@ -524,11 +569,18 @@ func BuildCreateValidatorMsg(clientCtx client.Context, config TxCreateValidatorC
 		return txBldr, nil, err
 	}
 
+	// get the initial validator commission parameters
+	commissionRates, err := buildCommissionRates(config.CommissionRate, config.CommissionMaxRate, config.CommissionMaxChangeRate)
+	if err != nil {
+		return txBldr, nil, err
+	}
+
 	msg, err := types.NewMsgCreateValidator(
 		valStr,
 		config.PubKey,
 		amount,
 		description,
+		commissionRates,
 	)
 
 	if err != nil {

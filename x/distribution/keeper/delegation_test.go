@@ -5,8 +5,8 @@ import (
 	"testing"
 
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
-	"github.com/golang/mock/gomock"
 	"github.com/stretchr/testify/require"
+	"go.uber.org/mock/gomock"
 
 	"cosmossdk.io/math"
 	storetypes "cosmossdk.io/store/types"
@@ -33,6 +33,7 @@ func TestCalculateRewardsBasic(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -54,10 +55,10 @@ func TestCalculateRewardsBasic(t *testing.T) {
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(1000))
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(1000), commissionRate)
 	require.NoError(t, err)
 
 	// delegation mock
@@ -99,13 +100,13 @@ func TestCalculateRewardsBasic(t *testing.T) {
 	rewards, err = distrKeeper.CalculateDelegationRewards(ctx, val, del, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards should be 99.97%by default
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(997, 2)}}, rewards)
+	// rewards should be 70% of the 10 allocated tokens
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(7)}}, rewards)
 
-	// commission should be the other part
+	// commission should be the other 30%
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(3, 2)}}, valCommission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(3)}}, valCommission.Commission)
 }
 
 func TestCalculateRewardsAfterSlash(t *testing.T) {
@@ -117,6 +118,7 @@ func TestCalculateRewardsAfterSlash(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -138,12 +140,12 @@ func TestCalculateRewardsAfterSlash(t *testing.T) {
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
 	valPower := int64(100)
 	stake := sdk.TokensFromConsensusPower(100, sdk.DefaultPowerReduction)
-	val, err := distrtestutil.CreateValidator(valConsPk0, stake)
+	val, err := distrtestutil.CreateValidator(valConsPk0, stake, commissionRate)
 	require.NoError(t, err)
 
 	del := stakingtypes.NewDelegation(addr.String(), valAddr.String(), val.DelegatorShares)
@@ -200,13 +202,13 @@ func TestCalculateRewardsAfterSlash(t *testing.T) {
 	rewards, err = distrKeeper.CalculateDelegationRewards(ctx, val, del, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards should be half the tokens
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(9970000)}}, rewards)
+	// rewards should be 70% of the tokens
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(7000000)}}, rewards)
 
-	// commission should be the other half
+	// commission should be the other 30%
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(30000)}},
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(3000000)}},
 		valCommission.Commission)
 }
 
@@ -219,6 +221,7 @@ func TestCalculateRewardsAfterManySlashes(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -240,12 +243,12 @@ func TestCalculateRewardsAfterManySlashes(t *testing.T) {
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
 	valPower := int64(100)
 	stake := sdk.TokensFromConsensusPower(valPower, sdk.DefaultPowerReduction)
-	val, err := distrtestutil.CreateValidator(valConsPk0, stake)
+	val, err := distrtestutil.CreateValidator(valConsPk0, stake, commissionRate)
 	require.NoError(t, err)
 
 	// delegation mocks
@@ -323,19 +326,13 @@ func TestCalculateRewardsAfterManySlashes(t *testing.T) {
 	rewards, err = distrKeeper.CalculateDelegationRewards(ctx, val, del, endingPeriod)
 	require.NoError(t, err)
 
-	params, err := distrKeeper.Params.Get(ctx)
-	require.NoError(t, err)
+	// rewards should be 70% of the tokens
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(14000000)}}, rewards)
 
-	params.ValidatorCommissionRate = math.LegacyNewDecWithPrec(5, 1)
-	require.NoError(t, distrKeeper.Params.Set(ctx, params))
-
-	// rewards should be half the tokens
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(19940000)}}, rewards)
-
-	// commission should be the other half
+	// commission should be the other 30%
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(60000)}},
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(6000000)}},
 		valCommission.Commission)
 }
 
@@ -348,6 +345,7 @@ func TestCalculateRewardsMultiDelegator(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -369,10 +367,10 @@ func TestCalculateRewardsMultiDelegator(t *testing.T) {
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr0 := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 
 	del0 := stakingtypes.NewDelegation(addr0.String(), valAddr.String(), val.DelegatorShares)
@@ -418,20 +416,20 @@ func TestCalculateRewardsMultiDelegator(t *testing.T) {
 	rewards, err := distrKeeper.CalculateDelegationRewards(ctx, val, del0, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards for del0 should be 3/4 initial + emission
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(2991, 2)}}, rewards)
+	// rewards for del0 should be 70% of (initial + initial/2) = 14 + 7
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(21)}}, rewards)
 
 	// calculate delegation rewards for del2
 	rewards, err = distrKeeper.CalculateDelegationRewards(ctx, val, del1, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards for del2 should be 1/4 initial + emission
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(997, 2)}}, rewards)
+	// rewards for del2 should be 70% of initial/2 = 7
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(7)}}, rewards)
 
-	// commission should be equal to initial (50% twice)
+	// commission should be 30% of both allocations = 12
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDecWithPrec(12, 2)}}, valCommission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(12)}}, valCommission.Commission)
 }
 
 func TestWithdrawDelegationRewardsBasic(t *testing.T) {
@@ -443,6 +441,7 @@ func TestWithdrawDelegationRewardsBasic(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -470,7 +469,7 @@ func TestWithdrawDelegationRewardsBasic(t *testing.T) {
 	// create validator
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 
 	// delegation mock
@@ -495,7 +494,7 @@ func TestWithdrawDelegationRewardsBasic(t *testing.T) {
 	require.Equal(t, uint64(2), distrKeeper.GetValidatorHistoricalReferenceCount(ctx))
 
 	// withdraw rewards (the bank keeper should be called with the right amount of tokens to transfer)
-	expRewards := sdk.Coins{sdk.NewCoin(sdk.DefaultBondDenom, math.NewInt(9970000))}
+	expRewards := sdk.Coins{sdk.NewCoin(sdk.DefaultBondDenom, math.NewInt(7000000))}
 	bankKeeper.EXPECT().SendCoinsFromModuleToAccount(ctx, disttypes.ModuleName, addr, expRewards)
 	_, err = distrKeeper.WithdrawDelegationRewards(ctx, sdk.AccAddress(valAddr), valAddr)
 	require.Nil(t, err)
@@ -504,7 +503,7 @@ func TestWithdrawDelegationRewardsBasic(t *testing.T) {
 	require.Equal(t, uint64(2), distrKeeper.GetValidatorHistoricalReferenceCount(ctx))
 
 	// withdraw commission (the bank keeper should be called with the right amount of tokens to transfer)
-	expCommission := sdk.Coins{sdk.NewCoin(sdk.DefaultBondDenom, math.NewInt(30000))}
+	expCommission := sdk.Coins{sdk.NewCoin(sdk.DefaultBondDenom, math.NewInt(3000000))}
 	bankKeeper.EXPECT().SendCoinsFromModuleToAccount(ctx, disttypes.ModuleName, addr, expCommission)
 	_, err = distrKeeper.WithdrawValidatorCommission(ctx, valAddr)
 	require.Nil(t, err)
@@ -519,6 +518,7 @@ func TestCalculateRewardsAfterManySlashesInSameBlock(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -540,10 +540,10 @@ func TestCalculateRewardsAfterManySlashesInSameBlock(t *testing.T) {
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 
 	// delegation mock
@@ -615,13 +615,13 @@ func TestCalculateRewardsAfterManySlashesInSameBlock(t *testing.T) {
 	rewards, err = distrKeeper.CalculateDelegationRewards(ctx, val, del, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards should be tokens + emission
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(19940000)}}, rewards)
+	// rewards should be 70% of both allocations
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(14000000)}}, rewards)
 
-	// commission should be the other half
+	// commission should be the other 30%
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(60000)}}, valCommission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(6000000)}}, valCommission.Commission)
 }
 
 func TestCalculateRewardsMultiDelegatorMultiSlash(t *testing.T) {
@@ -633,6 +633,7 @@ func TestCalculateRewardsMultiDelegatorMultiSlash(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -656,10 +657,10 @@ func TestCalculateRewardsMultiDelegatorMultiSlash(t *testing.T) {
 
 	valPower := int64(100)
 
-	// create validator with 50% commission
+	// create validator (commission is the module-wide rate, 30% by default)
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, sdk.TokensFromConsensusPower(valPower, sdk.DefaultPowerReduction))
+	val, err := distrtestutil.CreateValidator(valConsPk0, sdk.TokensFromConsensusPower(valPower, sdk.DefaultPowerReduction), commissionRate)
 	require.NoError(t, err)
 
 	// validator and delegation mocks
@@ -744,20 +745,20 @@ func TestCalculateRewardsMultiDelegatorMultiSlash(t *testing.T) {
 	rewards, err := distrKeeper.CalculateDelegationRewards(ctx, val, del, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards for del1 should be 2/3 initial (half initial first period, 1/6 initial second period)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(39880000)}}, rewards)
+	// rewards for del1 should be 70% of (initial + initial/3)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(28000000)}}, rewards)
 
 	// calculate delegation rewards for del2
 	rewards, err = distrKeeper.CalculateDelegationRewards(ctx, val, del2, endingPeriod)
 	require.NoError(t, err)
 
-	// rewards for del2 should be initial / 3
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(19940000)}}, rewards)
+	// rewards for del2 should be 70% of initial * 2/3
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(14000000)}}, rewards)
 
-	// commission should be equal to initial (twice 50% commission, unaffected by slashing)
+	// commission should be 30% of both allocations, unaffected by slashing
 	valCommission, err := distrKeeper.GetValidatorAccumulatedCommission(ctx, valAddr)
 	require.NoError(t, err)
-	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(180000)}}, valCommission.Commission)
+	require.Equal(t, sdk.DecCoins{{Denom: sdk.DefaultBondDenom, Amount: math.LegacyNewDec(18000000)}}, valCommission.Commission)
 }
 
 func TestCalculateRewardsMultiDelegatorMultWithdraw(t *testing.T) {
@@ -769,6 +770,7 @@ func TestCalculateRewardsMultiDelegatorMultWithdraw(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -792,12 +794,15 @@ func TestCalculateRewardsMultiDelegatorMultWithdraw(t *testing.T) {
 
 	// reset fee pool
 	require.NoError(t, distrKeeper.FeePool.Set(ctx, disttypes.InitialFeePool()))
+
 	require.NoError(t, distrKeeper.Params.Set(ctx, disttypes.DefaultParams()))
 
-	// create validator with 50% commission
+	// The withdrawal amounts below were derived for a 0.3% commission rate and
+	// depend on which amounts truncate to whole coins, so the validator uses that
+	// rate. The 30% rate is covered by the other allocation and reward tests.
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), math.LegacyNewDecWithPrec(3, 3))
 	require.NoError(t, err)
 
 	// validator and delegation mocks
@@ -967,6 +972,7 @@ func Test100PercentCommissionReward(t *testing.T) {
 	ctx := testCtx.Ctx.WithBlockHeader(cmtproto.Header{Height: 1})
 
 	bankKeeper := distrtestutil.NewMockBankKeeper(ctrl)
+	bankKeeper.EXPECT().BlockedAddr(gomock.Any()).Return(false).AnyTimes()
 	stakingKeeper := distrtestutil.NewMockStakingKeeper(ctrl)
 	accountKeeper := distrtestutil.NewMockAccountKeeper(ctrl)
 
@@ -993,7 +999,7 @@ func Test100PercentCommissionReward(t *testing.T) {
 
 	valAddr := sdk.ValAddress(valConsAddr0)
 	addr := sdk.AccAddress(valAddr)
-	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100))
+	val, err := distrtestutil.CreateValidator(valConsPk0, math.NewInt(100), commissionRate)
 	require.NoError(t, err)
 
 	// validator and delegation mocks
@@ -1037,7 +1043,7 @@ func Test100PercentCommissionReward(t *testing.T) {
 	rewards, err := distrKeeper.WithdrawDelegationRewards(ctx, addr, valAddr)
 	require.NoError(t, err)
 
-	emissionRewards := sdk.Coins{sdk.NewCoin(sdk.DefaultBondDenom, math.NewInt(79))}
+	emissionRewards := sdk.Coins{sdk.NewCoin(sdk.DefaultBondDenom, math.NewInt(56))}
 	require.Equal(t, emissionRewards.String(), rewards.String())
 
 	events := ctx.EventManager().Events()
@@ -1045,7 +1051,7 @@ func Test100PercentCommissionReward(t *testing.T) {
 
 	var hasValue bool
 	for _, attr := range lastEvent.Attributes {
-		if attr.Key == "amount" && attr.Value == "79stake" {
+		if attr.Key == "amount" && attr.Value == "56stake" {
 			hasValue = true
 		}
 	}

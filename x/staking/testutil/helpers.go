@@ -23,13 +23,17 @@ type Helper struct {
 	k       *keeper.Keeper
 
 	Ctx sdk.Context
+	// Commission rates of the validators created by the helper
+	Commission stakingtypes.CommissionRates
 	// Coin Denomination
 	Denom string
 }
 
 // NewHelper creates a new instance of Helper.
 func NewHelper(t *testing.T, ctx sdk.Context, k *keeper.Keeper) *Helper {
-	return &Helper{t, keeper.NewMsgServerImpl(k), k, ctx, sdk.DefaultBondDenom}
+	t.Helper()
+
+	return &Helper{t, keeper.NewMsgServerImpl(k), k, ctx, DefaultCommission(), sdk.DefaultBondDenom}
 }
 
 // CreateValidator calls staking module `MsgServer/CreateValidator` to create a new validator
@@ -50,7 +54,7 @@ func (sh *Helper) CreateValidatorWithValPower(addr sdk.ValAddress, pk cryptotype
 // CreateValidatorMsg returns a message used to create validator in this service.
 func (sh *Helper) CreateValidatorMsg(addr sdk.ValAddress, pk cryptotypes.PubKey, stakeAmount math.Int) *stakingtypes.MsgCreateValidator {
 	coin := sdk.NewCoin(sh.Denom, stakeAmount)
-	msg, err := stakingtypes.NewMsgCreateValidator(addr.String(), pk, coin, stakingtypes.Description{})
+	msg, err := stakingtypes.NewMsgCreateValidator(addr.String(), pk, coin, stakingtypes.Description{}, sh.Commission)
 	require.NoError(sh.t, err)
 	return msg
 }
@@ -61,7 +65,7 @@ func (sh *Helper) CreateValidatorWithMsg(ctx context.Context, msg *stakingtypes.
 }
 
 func (sh *Helper) createValidator(addr sdk.ValAddress, pk cryptotypes.PubKey, coin sdk.Coin, ok bool) {
-	msg, err := stakingtypes.NewMsgCreateValidator(addr.String(), pk, coin, stakingtypes.Description{Moniker: "TestValidator"})
+	msg, err := stakingtypes.NewMsgCreateValidator(addr.String(), pk, coin, stakingtypes.Description{Moniker: "TestValidator"}, sh.Commission)
 	require.NoError(sh.t, err)
 	res, err := sh.msgSrvr.CreateValidator(sh.Ctx, msg)
 	if ok {
@@ -138,4 +142,11 @@ func (sh *Helper) TurnBlockTimeDiff(diff time.Duration) sdk.Context {
 	_, err := sh.k.EndBlocker(sh.Ctx)
 	require.NoError(sh.t, err)
 	return sh.Ctx
+}
+
+// DefaultCommission returns the commission rates existing validators get in
+// the v2.3.0 upgrade: 30% rate, 70% max rate and at most 1 percentage point of
+// change per day. The rate satisfies the default 5% minimum commission rate.
+func DefaultCommission() stakingtypes.CommissionRates {
+	return stakingtypes.NewCommissionRates(math.LegacyNewDecWithPrec(3, 1), math.LegacyNewDecWithPrec(7, 1), math.LegacyNewDecWithPrec(1, 2))
 }

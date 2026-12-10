@@ -2,6 +2,7 @@ syntax = "proto3";
 package axiome.referral.v1beta1;
 
 import "gogoproto/gogo.proto";
+import "amino/amino.proto";
 
 option go_package = "github.com/axiome-pro/axm-node/x/referral/types";
 
@@ -20,6 +21,7 @@ message Params {
   // uret_mode enables referral payouts in uret token instead of uaxm
   bool uret_mode = 3 [
     (gogoproto.jsontag) = "uret_mode",
+    (amino.dont_omitempty) = true,
     (gogoproto.moretags) = "yaml:\"uret_mode\""
   ];
 }

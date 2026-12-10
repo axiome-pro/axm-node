@@ -57,6 +57,7 @@ message MsgUpdateParamsResponse {}
 // for burning partner fees or etc.
 message MsgBurnPartnerFee {
   option (cosmos.msg.v1.signer) = "from_address";
+  option (amino.name) = "axiome/MsgBurnPartnerFee";
   option (gogoproto.equal) = false;
   option (gogoproto.goproto_getters) = false;
 

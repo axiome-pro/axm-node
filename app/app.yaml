@@ -3,15 +3,18 @@ modules:
     config:
       "@type": cosmos.app.runtime.v1alpha1.Module
       app_name: AxmApp
-      pre_blockers: [ upgrade ]
+      # auth: since SDK v0.53 its PreBlocker prunes expired unordered transactions
+      pre_blockers: [ upgrade, auth ]
       # During begin block slashing happens after distr.BeginBlocker so that
       # there is nothing left over in the validator fee pool, so as to keep the CanWithdrawInvariant invariant.
       # NOTE: staking module is required if HistoricalEntries param > 0
-      begin_blockers: [ upgrade, distribution, slashing, staking, referral, vote, wasm, authz ]
+      begin_blockers: [ upgrade, distribution, slashing, staking, referral, vote, wasm, authz, ibc, ratelimit ]
       end_blockers: [ staking, wasm, feegrant ]
+      # ibc must be initialised before transfer binds its port.
+      # ratelimit (the limits of IBC transfers): at the start of an hour its BeginBlocker resets the limits whose window ended.
       # NOTE: The genutils module must occur after staking so that pools are properly initialized with tokens from genesis accounts.
       # NOTE: The genutils module must also occur after auth so that it can access the params from auth.
-      init_genesis: [ auth, authz, bank, feegrant, distribution, referral, staking, slashing, vote, genutil, upgrade, wasm ]
+      init_genesis: [ auth, authz, bank, feegrant, distribution, referral, staking, slashing, vote, genutil, upgrade, ibc, transfer, ratelimit, wasm ]
       override_store_keys:
         - module_name: auth
           kv_store_key: acc
@@ -30,6 +33,8 @@ modules:
         - account: referral
           permissions: [ minter, burner ]
         - account: vote
+        - account: transfer
+          permissions: [ minter, burner ]
       authority: vote
   - name: bank
     config:

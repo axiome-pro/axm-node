@@ -1,12 +1,14 @@
 package types
 
 import (
-	context "context"
+	"context"
+
 	"cosmossdk.io/core/address"
 	"cosmossdk.io/math"
 
 	stakingtypes "github.com/axiome-pro/axm-node/x/staking/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	protocolpooltypes "github.com/cosmos/cosmos-sdk/x/protocolpool/types"
 )
 
 // AccountKeeper defines the expected account keeper used for simulations (noalias)
@@ -71,3 +73,5 @@ type StakingHooks interface {
 	AfterValidatorCreated(ctx context.Context, valAddr sdk.ValAddress) error // Must be called when a validator is created
 	AfterDelegationModified(ctx context.Context, delAddr sdk.AccAddress, valAddr sdk.ValAddress) error
 }
+
+type ExternalCommunityPoolKeeper protocolpooltypes.ExternalCommunityPoolKeeper

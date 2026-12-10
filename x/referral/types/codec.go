@@ -2,14 +2,19 @@ package types
 
 import (
 	"github.com/cosmos/cosmos-sdk/codec"
+	"github.com/cosmos/cosmos-sdk/codec/legacy"
 	"github.com/cosmos/cosmos-sdk/codec/types"
 	cryptocodec "github.com/cosmos/cosmos-sdk/crypto/codec"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/msgservice"
 )
 
-// RegisterLegacyAminoCodec registers concrete types on codec
+// RegisterLegacyAminoCodec registers concrete types on codec. The names match
+// the amino.name options in tx.proto.
 func RegisterLegacyAminoCodec(cdc *codec.LegacyAmino) {
+	legacy.RegisterAminoMsg(cdc, &MsgRegisterReferral{}, "axiome/MsgRegisterReferral")
+	legacy.RegisterAminoMsg(cdc, &MsgUpdateParams{}, "axiome/referral/MsgUpdateParams")
+	legacy.RegisterAminoMsg(cdc, &MsgBurnPartnerFee{}, "axiome/MsgBurnPartnerFee")
 }
 
 func RegisterInterfaces(registry types.InterfaceRegistry) {

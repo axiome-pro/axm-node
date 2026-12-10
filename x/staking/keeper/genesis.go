@@ -39,6 +39,10 @@ func (k Keeper) InitGenesis(ctx context.Context, data *types.GenesisState) (res 
 	}
 
 	for _, validator := range data.Validators {
+		// fail fast on genesis files exported before v2.3.0, which have no commission
+		if err := validator.Commission.ValidateGenesisCommission(); err != nil {
+			panic(fmt.Errorf("invalid commission of genesis validator %s: %w", validator.OperatorAddress, err))
+		}
 		if err := k.SetValidator(ctx, validator); err != nil {
 			panic(err)
 		}
@@ -85,7 +89,7 @@ func (k Keeper) InitGenesis(ctx context.Context, data *types.GenesisState) (res 
 	for _, delegation := range data.Delegations {
 		delegatorAddress, err := k.authKeeper.AddressCodec().StringToBytes(delegation.DelegatorAddress)
 		if err != nil {
-			panic(fmt.Errorf("invalid delegator address: %s", err))
+			panic(fmt.Errorf("invalid delegator address: %w", err))
 		}
 
 		valAddr, err := k.validatorAddressCodec.StringToBytes(delegation.GetValidatorAddr())

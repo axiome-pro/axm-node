@@ -57,6 +57,7 @@ func NewValidator(operator string, pubKey cryptotypes.PubKey, description Descri
 		Description:             description,
 		UnbondingHeight:         int64(0),
 		UnbondingTime:           time.Unix(0, 0).UTC(),
+		Commission:              NewCommission(math.LegacyZeroDec(), math.LegacyZeroDec(), math.LegacyZeroDec()),
 		MinSelfDelegation:       math.OneInt(),
 		UnbondingOnHoldRefCount: 0,
 		Points:                  0,
@@ -432,6 +433,7 @@ func (v *Validator) MinEqual(other *Validator) bool {
 		v.Tokens.Equal(other.Tokens) &&
 		v.DelegatorShares.Equal(other.DelegatorShares) &&
 		v.Description.Equal(other.Description) &&
+		v.Commission.Equal(other.Commission) &&
 		v.Jailed == other.Jailed &&
 		v.MinSelfDelegation.Equal(other.MinSelfDelegation) &&
 		v.ConsensusPubkey.Equal(other.ConsensusPubkey) &&
@@ -446,9 +448,24 @@ func (v *Validator) Equal(v2 *Validator) bool {
 		v.UnbondingTime.Equal(v2.UnbondingTime)
 }
 
-func (v Validator) IsJailed() bool        { return v.Jailed }
-func (v Validator) GetMoniker() string    { return v.Description.Moniker }
-func (v Validator) GetStatus() BondStatus { return v.Status }
+// SetInitialCommission attempts to set a validator's initial commission. An
+// error is returned if the commission is invalid.
+func (v Validator) SetInitialCommission(commission Commission) (Validator, error) {
+	if err := commission.Validate(); err != nil {
+		return v, err
+	}
+
+	v.Commission = commission
+
+	return v, nil
+}
+
+func (v Validator) IsJailed() bool     { return v.Jailed }
+func (v Validator) GetMoniker() string { return v.Description.Moniker }
+
+// GetCommission returns the validator commission rate on fee rewards.
+func (v Validator) GetCommission() math.LegacyDec { return v.Commission.Rate }
+func (v Validator) GetStatus() BondStatus         { return v.Status }
 func (v Validator) GetOperator() string {
 	return v.OperatorAddress
 }

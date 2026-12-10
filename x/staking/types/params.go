@@ -37,6 +37,8 @@ var (
 	DefaultValidatorEmissionRate = math.LegacyNewDecWithPrec(3, 3)
 	DefaultEmissionRange         = EmissionRange{Start: math.LegacyZeroDec(), Rate: math.LegacyNewDecWithPrec(2, 1)}
 	DefaultMinSelfDelegation     = math.NewInt(20000000000)
+	// DefaultMinCommissionRate is the chain-wide minimum validator commission rate on fee rewards
+	DefaultMinCommissionRate = math.LegacyNewDecWithPrec(5, 2)
 )
 
 // NewParams creates a new Params instance
@@ -47,6 +49,7 @@ func NewParams(unbondingTime, redelegationTime time.Duration,
 	validatorEmissionRate math.LegacyDec,
 	emissionTable []*EmissionRange,
 	minSelfDelegation math.Int,
+	minCommissionRate math.LegacyDec,
 ) Params {
 	return Params{
 		UnbondingTime:         unbondingTime,
@@ -59,6 +62,7 @@ func NewParams(unbondingTime, redelegationTime time.Duration,
 		ValidatorEmissionRate: validatorEmissionRate,
 		EmissionTable:         emissionTable,
 		MinSelfDelegation:     minSelfDelegation,
+		MinCommissionRate:     minCommissionRate,
 	}
 }
 
@@ -75,6 +79,7 @@ func DefaultParams() Params {
 		DefaultValidatorEmissionRate,
 		[]*EmissionRange{&DefaultEmissionRange},
 		DefaultMinSelfDelegation,
+		DefaultMinCommissionRate,
 	)
 }
 
@@ -92,10 +97,10 @@ func MustUnmarshalParams(cdc *codec.LegacyAmino, value []byte) Params {
 func UnmarshalParams(cdc *codec.LegacyAmino, value []byte) (params Params, err error) {
 	err = cdc.Unmarshal(value, &params)
 	if err != nil {
-		return
+		return params, err
 	}
 
-	return
+	return params, err
 }
 
 // validate a set of params
@@ -124,12 +129,16 @@ func (p Params) Validate() error {
 		return err
 	}
 
+	if err := validateMinCommissionRate(p.MinCommissionRate); err != nil {
+		return err
+	}
+
 	// TODO:add emission rate validation
 	// TODO:add min self stake validation
 	return nil
 }
 
-func validateUnbondingTime(i interface{}) error {
+func validateUnbondingTime(i any) error {
 	v, ok := i.(time.Duration)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -142,7 +151,7 @@ func validateUnbondingTime(i interface{}) error {
 	return nil
 }
 
-func validateMaxValidators(i interface{}) error {
+func validateMaxValidators(i any) error {
 	v, ok := i.(uint32)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -155,7 +164,7 @@ func validateMaxValidators(i interface{}) error {
 	return nil
 }
 
-func validateMaxEntries(i interface{}) error {
+func validateMaxEntries(i any) error {
 	v, ok := i.(uint32)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -168,7 +177,7 @@ func validateMaxEntries(i interface{}) error {
 	return nil
 }
 
-func validateHistoricalEntries(i interface{}) error {
+func validateHistoricalEntries(i any) error {
 	_, ok := i.(uint32)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -177,7 +186,7 @@ func validateHistoricalEntries(i interface{}) error {
 	return nil
 }
 
-func validateBondDenom(i interface{}) error {
+func validateBondDenom(i any) error {
 	v, ok := i.(string)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -194,7 +203,7 @@ func validateBondDenom(i interface{}) error {
 	return nil
 }
 
-func ValidatePowerReduction(i interface{}) error {
+func ValidatePowerReduction(i any) error {
 	v, ok := i.(math.Int)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)
@@ -207,7 +216,7 @@ func ValidatePowerReduction(i interface{}) error {
 	return nil
 }
 
-func validateMinCommissionRate(i interface{}) error {
+func validateMinCommissionRate(i any) error {
 	v, ok := i.(math.LegacyDec)
 	if !ok {
 		return fmt.Errorf("invalid parameter type: %T", i)

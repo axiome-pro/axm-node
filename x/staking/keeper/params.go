@@ -54,6 +54,12 @@ func (k Keeper) MinSelfDelegation(ctx context.Context) (math.Int, error) {
 	return params.MinSelfDelegation, err
 }
 
+// MinCommissionRate - chain-wide minimum validator commission rate on fee rewards
+func (k Keeper) MinCommissionRate(ctx context.Context) (math.LegacyDec, error) {
+	params, err := k.GetParams(ctx)
+	return params.MinCommissionRate, err
+}
+
 // PowerReduction - is the amount of staking tokens required for 1 unit of consensus-engine power.
 // Currently, this returns a global variable that the app developer can tweak.
 // TODO: we might turn this into an on-chain param:

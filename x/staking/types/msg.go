@@ -26,7 +26,7 @@ var (
 // Delegator address and validator address are the same.
 func NewMsgCreateValidator(
 	valAddr string, pubKey cryptotypes.PubKey,
-	selfDelegation sdk.Coin, description Description,
+	selfDelegation sdk.Coin, description Description, commission CommissionRates,
 ) (*MsgCreateValidator, error) {
 	var pkAny *codectypes.Any
 	if pubKey != nil {
@@ -40,6 +40,7 @@ func NewMsgCreateValidator(
 		ValidatorAddress: valAddr,
 		Pubkey:           pkAny,
 		Value:            selfDelegation,
+		Commission:       commission,
 	}, nil
 }
 
@@ -63,6 +64,14 @@ func (msg MsgCreateValidator) Validate(ac address.Codec, minSelfDelegation math.
 		return errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "empty description")
 	}
 
+	if msg.Commission == (CommissionRates{}) {
+		return errorsmod.Wrap(sdkerrors.ErrInvalidRequest, "empty commission")
+	}
+
+	if err := msg.Commission.Validate(); err != nil {
+		return err
+	}
+
 	if msg.Value.Amount.LT(minSelfDelegation) {
 		return ErrSelfDelegationBelowMinimum
 	}
@@ -76,10 +85,12 @@ func (msg MsgCreateValidator) UnpackInterfaces(unpacker codectypes.AnyUnpacker) 
 	return unpacker.UnpackAny(msg.Pubkey, &pubKey)
 }
 
-// NewMsgEditValidator creates a new MsgEditValidator instance
-func NewMsgEditValidator(valAddr string, description Description) *MsgEditValidator {
+// NewMsgEditValidator creates a new MsgEditValidator instance. newRate is nil
+// when the commission rate is not changed.
+func NewMsgEditValidator(valAddr string, description Description, newRate *math.LegacyDec) *MsgEditValidator {
 	return &MsgEditValidator{
 		Description:      description,
+		CommissionRate:   newRate,
 		ValidatorAddress: valAddr,
 	}
 }

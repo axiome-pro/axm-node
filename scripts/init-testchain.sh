@@ -19,6 +19,8 @@ DIR="$( realpath -e -- "$DIR"; )";
 #     /
 #   TOM
 #
+# axmd tx staking delegate axmvaloper1v6xdm93m5s9lvu0ux4k76s2p7hgkzj00kw2z6h 1000000uaxm --from axm1v6xdm93m5s9lvu0ux4k76s2p7hgkzj00u8w5z7
+
 
 # validator: axmvaloper1v6xdm93m5s9lvu0ux4k76s2p7hgkzj00kw2z6h
 # axm1v6xdm93m5s9lvu0ux4k76s2p7hgkzj00u8w5z7
@@ -74,7 +76,7 @@ REF15="nerve mom brush enforce senior suit animal picture normal chat slide curv
 
 
 # configure axmd
-$axmd_BIN config set client chain-id demo
+$axmd_BIN config set client chain-id devdev
 $axmd_BIN config set client keyring-backend test
 
 yes "$ALICE" | $axmd_BIN keys add alice --recover
@@ -104,10 +106,10 @@ yes "$REF13" | $axmd_BIN keys add REF13 --recover
 yes "$REF14" | $axmd_BIN keys add REF14 --recover
 yes "$REF15" | $axmd_BIN keys add REF15 --recover
 
-$axmd_BIN init test --chain-id demo --default-denom uaxm
+$axmd_BIN init test --chain-id devdev --default-denom uaxm
 
 # update genesis
-$axmd_BIN genesis add-genesis-account alice 100000000000uaxm --keyring-backend test
+$axmd_BIN genesis add-genesis-account alice 1000000000000uaxm,1000000000uret --keyring-backend test
 $axmd_BIN genesis add-genesis-account ann 100000000uaxm --keyring-backend test
 $axmd_BIN genesis add-genesis-account ben 100uaxm --keyring-backend test
 $axmd_BIN genesis add-genesis-account bob 100uaxm --keyring-backend test
@@ -139,7 +141,7 @@ mv ~/.axmd/config/tmp_genesis.json ~/.axmd/config/genesis.json -f
 
 
 # create default validator
-$axmd_BIN genesis gentx alice 23529411764uaxm --chain-id demo
+$axmd_BIN genesis gentx alice 23529411764uaxm --chain-id devdev
 
 $axmd_BIN genesis collect-gentxs
 

@@ -31,6 +31,7 @@ type ValidatorI interface {
 	GetTokens() math.Int                                            // validation tokens
 	GetBondedTokens() math.Int                                      // validator bonded tokens
 	GetConsensusPower(math.Int) int64                               // validation power in CometBFT
+	GetCommission() math.LegacyDec                                  // validator commission rate on fee rewards
 	GetMinSelfDelegation() math.Int                                 // validator minimum self delegation
 	GetDelegatorShares() math.LegacyDec                             // total outstanding delegator shares
 	GetPoints() uint64                                              // validator emission points

@@ -1,14 +1,17 @@
 package keeper
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 
+	errorsmod "cosmossdk.io/errors"
 	"cosmossdk.io/math"
 
 	"github.com/axiome-pro/axm-node/x/distribution/types"
 	stakingtypes "github.com/axiome-pro/axm-node/x/staking/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
 )
 
 // initialize starting info for a new delegation
@@ -64,12 +67,12 @@ func (k Keeper) calculateDelegationRewardsBetween(ctx context.Context, val staki
 	}
 
 	// return staking * (ending - starting)
-	starting, err := k.GetValidatorHistoricalRewards(ctx, valBz, startingPeriod)
+	starting, err := k.getValidatorHistoricalRewards(ctx, valBz, startingPeriod, true)
 	if err != nil {
 		return sdk.DecCoins{}, err
 	}
 
-	ending, err := k.GetValidatorHistoricalRewards(ctx, valBz, endingPeriod)
+	ending, err := k.getValidatorHistoricalRewards(ctx, valBz, endingPeriod, true)
 	if err != nil {
 		return sdk.DecCoins{}, err
 	}
@@ -138,13 +141,13 @@ func (k Keeper) CalculateDelegationRewards(ctx context.Context, val stakingtypes
 	// fetch starting info for delegation
 	startingInfo, err := k.GetDelegatorStartingInfo(ctx, sdk.ValAddress(valAddr), sdk.AccAddress(delAddr))
 	if err != nil {
-		return
+		return sdk.DecCoins{}, err
 	}
 
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
 	if startingInfo.Height == uint64(sdkCtx.BlockHeight()) {
 		// started this height, no rewards yet
-		return
+		return sdk.DecCoins{}, err
 	}
 
 	startingPeriod := startingInfo.PreviousPeriod
@@ -233,7 +236,135 @@ func (k Keeper) CalculateDelegationRewards(ctx context.Context, val stakingtypes
 	return rewards, nil
 }
 
-func (k Keeper) withdrawDelegationRewards(ctx context.Context, val stakingtypes.ValidatorI, del stakingtypes.DelegationI) (sdk.Coins, error) {
+// withdrawDestination is the resolved target for a reward withdrawal.
+// String yields the value used for the withdraw_address event attribute.
+type withdrawDestination interface {
+	IsRedirected() bool
+	SpecifiedWithdrawAddress() string
+	ResolvedWithdrawAddress() string
+}
+
+// withdrawToAddr routes rewards to a specific account via the bank module.
+type withdrawToAddr struct {
+	ResolvedWithdrawAddr  sdk.AccAddress
+	SpecifiedWithdrawAddr sdk.AccAddress
+}
+
+func newWithdrawToAddress(resolved, specified sdk.AccAddress) withdrawToAddr {
+	return withdrawToAddr{
+		ResolvedWithdrawAddr:  resolved,
+		SpecifiedWithdrawAddr: specified,
+	}
+}
+
+func (d withdrawToAddr) IsRedirected() bool {
+	return !bytes.Equal(d.ResolvedWithdrawAddr, d.SpecifiedWithdrawAddr)
+}
+
+func (d withdrawToAddr) SpecifiedWithdrawAddress() string {
+	return d.SpecifiedWithdrawAddr.String()
+}
+
+func (d withdrawToAddr) ResolvedWithdrawAddress() string {
+	return d.ResolvedWithdrawAddr.String()
+}
+
+// withdrawToCommunityPool credits rewards to the community pool.
+type withdrawToCommunityPool struct {
+	SpecifiedWithdrawAddr sdk.AccAddress
+}
+
+func newWithdrawToCommunityPool(specified sdk.AccAddress) withdrawToCommunityPool {
+	return withdrawToCommunityPool{SpecifiedWithdrawAddr: specified}
+}
+
+func (withdrawToCommunityPool) IsRedirected() bool {
+	return true
+}
+
+func (d withdrawToCommunityPool) SpecifiedWithdrawAddress() string {
+	return d.SpecifiedWithdrawAddr.String()
+}
+
+func (withdrawToCommunityPool) ResolvedWithdrawAddress() string {
+	return types.AttributeValueCommunityPool
+}
+
+// resolveWithdrawDestination resolves a withdraw destination based on if the
+// withdraw is 'strict' or not. a withdraw being strict or not determines if
+// fallback addresses should be used or not. if a withdraw is strict, the
+// withdraw must go to the owners specified withdraw address, and if it cannot
+// for some reason, an error is returned. if a withdraw is not strict and it
+// cannot go to the owner's specified withdraw address, it will fallback to the
+// owner's address itself. if the owner's address cannot be used, it will
+// fallback to the community pool.
+func (k Keeper) resolveWithdrawDestination(
+	ctx context.Context,
+	owner sdk.AccAddress,
+	strict bool,
+) (withdrawDestination, error) {
+	if strict {
+		return k.resolveWithdrawDestinationStrict(ctx, owner)
+	}
+	return k.resolveWithdrawDestinationFallback(ctx, owner)
+}
+
+// resolveWithdrawDestinationStrict returns the destination for owner's stored
+// withdraw address. If that address is in the bank module's blocked set, it
+// returns ErrWithdrawAddrBlocked.
+func (k Keeper) resolveWithdrawDestinationStrict(
+	ctx context.Context,
+	owner sdk.AccAddress,
+) (withdrawToAddr, error) {
+	withdrawAddr, err := k.GetDelegatorWithdrawAddr(ctx, owner)
+	if err != nil {
+		return withdrawToAddr{}, err
+	}
+	if k.bankKeeper.BlockedAddr(withdrawAddr) {
+		// copying error return that the bank module uses when it tries to send
+		// to a blocked address
+		return withdrawToAddr{}, errorsmod.Wrapf(sdkerrors.ErrUnauthorized, "%s is not allowed to receive funds", withdrawAddr)
+	}
+	return newWithdrawToAddress(withdrawAddr, withdrawAddr), nil
+}
+
+// resolveWithdrawDestinationFallback returns the destination for owner's
+// stored withdraw address. If that address is in the bank module's blocked
+// set, it falls back to the owner's address itself. If the owner's address is
+// in the bank module's blocked set, it falls back to the community pool.
+func (k Keeper) resolveWithdrawDestinationFallback(
+	ctx context.Context,
+	owner sdk.AccAddress,
+) (withdrawDestination, error) {
+	withdrawAddr, err := k.GetDelegatorWithdrawAddr(ctx, owner)
+	if err != nil {
+		return nil, err
+	}
+
+	if !k.bankKeeper.BlockedAddr(withdrawAddr) {
+		return newWithdrawToAddress(withdrawAddr, withdrawAddr), nil
+	}
+	if !k.bankKeeper.BlockedAddr(owner) {
+		return newWithdrawToAddress(owner, withdrawAddr), nil
+	}
+	return newWithdrawToCommunityPool(withdrawAddr), nil
+}
+
+func emitWithdrawDestinationRedirectedEvent(ctx context.Context, dest withdrawDestination, validatorOp, delegatorAddr string) {
+	attrs := []sdk.Attribute{
+		sdk.NewAttribute(types.AttributeKeyOriginalWithdrawAddress, dest.SpecifiedWithdrawAddress()),
+		sdk.NewAttribute(types.AttributeKeyWithdrawAddress, dest.ResolvedWithdrawAddress()),
+		sdk.NewAttribute(types.AttributeKeyValidator, validatorOp),
+	}
+	if delegatorAddr != "" {
+		attrs = append(attrs, sdk.NewAttribute(types.AttributeKeyDelegator, delegatorAddr))
+	}
+	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(sdk.NewEvent(types.EventTypeWithdrawAddrRedirected, attrs...))
+}
+
+// withdrawDelegationRewards withdrawals rewards to a given withdraw
+// destination.
+func (k Keeper) withdrawDelegationRewards(ctx context.Context, val stakingtypes.ValidatorI, del stakingtypes.DelegationI, dest withdrawDestination) (sdk.Coins, error) {
 	addrCodec := k.authKeeper.AddressCodec()
 	delAddr, err := addrCodec.StringToBytes(del.GetDelegatorAddr())
 	if err != nil {
@@ -285,8 +416,9 @@ func (k Keeper) withdrawDelegationRewards(ctx context.Context, val stakingtypes.
 		)
 	}
 
-	// truncate reward dec coins, return remainder to community pool
-	finalRewards, remainder := rewards.TruncateDecimal()
+	// the whole coins of the rewards, without the emission: the amount the
+	// withdrawal reports
+	finalRewards, _ := rewards.TruncateDecimal()
 
 	// Get base denom for emissionDec and event
 	baseDenom, _ := sdk.GetBaseDenom()
@@ -314,33 +446,15 @@ func (k Keeper) withdrawDelegationRewards(ctx context.Context, val stakingtypes.
 		}
 	}
 
-	// add coins to user account
-	if !finalRewards.IsZero() || !emission.IsZero() {
-		withdrawAddr, err := k.GetDelegatorWithdrawAddr(ctx, delAddr)
-		if err != nil {
-			return nil, err
-		}
-
-		err = k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, withdrawAddr, finalRewards.Add(emission))
-		if err != nil {
-			return nil, err
-		}
+	// The emission goes where the rewards go: to dest, which outside a
+	// transaction of the owner may be the owner or the community pool when the
+	// withdraw address is blocked. The emission is whole coins, so the decimal
+	// remainder that goes to the community pool is that of the rewards.
+	if _, err := k.sendCoinsToDestination(ctx, rewards.Add(sdk.NewDecCoinsFromCoins(emission)...), dest); err != nil {
+		return nil, err
 	}
 
-	// update the outstanding rewards and the community pool only if the
-	// transaction was successful
 	err = k.SetValidatorOutstandingRewards(ctx, sdk.ValAddress(valAddr), types.ValidatorOutstandingRewards{Rewards: outstanding.Sub(rewards)})
-	if err != nil {
-		return nil, err
-	}
-
-	feePool, err := k.FeePool.Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	feePool.CommunityPool = feePool.CommunityPool.Add(remainder...)
-	err = k.FeePool.Set(ctx, feePool)
 	if err != nil {
 		return nil, err
 	}
@@ -369,8 +483,7 @@ func (k Keeper) withdrawDelegationRewards(ctx context.Context, val stakingtypes.
 		finalRewards = sdk.Coins{sdk.NewCoin(baseDenom, math.ZeroInt())}
 	}
 
-	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	sdkCtx.EventManager().EmitEvent(
+	sdk.UnwrapSDKContext(ctx).EventManager().EmitEvent(
 		sdk.NewEvent(
 			types.EventTypeWithdrawRewards,
 			sdk.NewAttribute(sdk.AttributeKeyAmount, finalRewards.String()),
@@ -381,4 +494,38 @@ func (k Keeper) withdrawDelegationRewards(ctx context.Context, val stakingtypes.
 	)
 
 	return finalRewards, nil
+}
+
+// sendCoinsToDestination sends the truncated coins to dest and routes the
+// decimal remainder (and the truncated coins themselves, for the community-pool
+// destination) into FeePool.CommunityPool.
+func (k Keeper) sendCoinsToDestination(ctx context.Context, coins sdk.DecCoins, dest withdrawDestination) (sdk.Coins, error) {
+	toSend, remainder := coins.TruncateDecimal()
+
+	communityPoolFunds := remainder
+	switch d := dest.(type) {
+	case withdrawToAddr:
+		if !toSend.IsZero() {
+			if err := k.bankKeeper.SendCoinsFromModuleToAccount(ctx, types.ModuleName, d.ResolvedWithdrawAddr, toSend); err != nil {
+				return nil, err
+			}
+		}
+	case withdrawToCommunityPool:
+		communityPoolFunds = communityPoolFunds.Add(sdk.NewDecCoinsFromCoins(toSend...)...)
+	default:
+		return nil, fmt.Errorf("unknown withdraw destination type %T", dest)
+	}
+
+	if !communityPoolFunds.IsZero() {
+		feePool, err := k.FeePool.Get(ctx)
+		if err != nil {
+			return nil, err
+		}
+		feePool.CommunityPool = feePool.CommunityPool.Add(communityPoolFunds...)
+		if err := k.FeePool.Set(ctx, feePool); err != nil {
+			return nil, err
+		}
+	}
+
+	return toSend, nil
 }

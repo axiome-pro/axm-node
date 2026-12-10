@@ -57,14 +57,17 @@ var (
 
 	DelegationByValIndexKey = []byte{0x71} // key for delegations by a validator
 
-	// StakeMoveVotingKey is the prefix for marking a (delegator, validator) pair as having an ongoing vote
-	StakeMoveVotingKey = []byte{0x81}
+	// NOTE: keys in range 0x81–0x87 were previously used in liquid staking forks of the staking module.
+	// Module developers MUST NOT use these keys and MUST consider them "reserved".
+
+	// StakeMoveVotingKey is the prefix for marking a (delegator, validator) pair as having an ongoing vote.
+	// It was 0x81 before the move to SDK v0.53, inside the reserved range above.
+	StakeMoveVotingKey = []byte{0x91}
 )
 
 // UnbondingType defines the type of unbonding operation
 type UnbondingType int
 
-//nolint:revive // we want these underscores, they make life easier
 const (
 	UnbondingType_Undefined UnbondingType = iota
 	UnbondingType_UnbondingDelegation

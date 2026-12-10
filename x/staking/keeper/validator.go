@@ -616,3 +616,62 @@ func (k Keeper) GetPubKeyByConsAddr(ctx context.Context, addr sdk.ConsAddress) (
 
 	return pubkey, nil
 }
+
+// UpdateValidatorCommission attempts to update a validator's commission rate.
+// An error is returned if the new commission rate is invalid.
+func (k Keeper) UpdateValidatorCommission(ctx context.Context,
+	validator types.Validator, newRate math.LegacyDec,
+) (types.Commission, error) {
+	commission := validator.Commission
+	sdkCtx := sdk.UnwrapSDKContext(ctx)
+	blockTime := sdkCtx.BlockHeader().Time
+
+	if err := commission.ValidateNewRate(newRate, blockTime); err != nil {
+		return commission, err
+	}
+
+	minCommissionRate, err := k.MinCommissionRate(ctx)
+	if err != nil {
+		return commission, err
+	}
+
+	if newRate.LT(minCommissionRate) {
+		return commission, fmt.Errorf("cannot set validator commission to less than minimum rate of %s", minCommissionRate)
+	}
+
+	commission.Rate = newRate
+	commission.UpdateTime = blockTime
+
+	return commission, nil
+}
+
+// LiftCommissionsToMinimum raises the commission rate of every validator below
+// minRate to minRate, and the max rate where it is lower too, so that raising
+// the min_commission_rate param applies to existing validators, as the SDK did
+// when it introduced the minimum. The update time is kept.
+func (k Keeper) LiftCommissionsToMinimum(ctx context.Context, minRate math.LegacyDec) error {
+	validators, err := k.GetAllValidators(ctx)
+	if err != nil {
+		return err
+	}
+
+	lifted := 0
+	for _, validator := range validators {
+		if !validator.Commission.Rate.LT(minRate) {
+			continue
+		}
+		validator.Commission.Rate = minRate
+		if validator.Commission.MaxRate.LT(minRate) {
+			validator.Commission.MaxRate = minRate
+		}
+		if err := k.SetValidator(ctx, validator); err != nil {
+			return err
+		}
+		lifted++
+	}
+
+	if lifted > 0 {
+		k.Logger(ctx).Info("Validator commissions lifted to the minimum", "min_commission_rate", minRate, "validators", lifted)
+	}
+	return nil
+}

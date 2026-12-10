@@ -1,6 +1,7 @@
 package types_test
 
 import (
+	stakingtestutil "github.com/axiome-pro/axm-node/x/staking/testutil"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -33,7 +34,7 @@ func TestMsgDecode(t *testing.T) {
 
 	// now let's try to serialize the whole message
 
-	msg, err := types.NewMsgCreateValidator(valAddr1.String(), pk1, coinPos, types.Description{})
+	msg, err := types.NewMsgCreateValidator(valAddr1.String(), pk1, coinPos, types.Description{}, stakingtestutil.DefaultCommission())
 	require.NoError(t, err)
 	msgSerialized, err := cdc.MarshalInterface(msg)
 	require.NoError(t, err)
@@ -43,6 +44,6 @@ func TestMsgDecode(t *testing.T) {
 	require.NoError(t, err)
 	msg2, ok := msgUnmarshaled.(*types.MsgCreateValidator)
 	require.True(t, ok)
-	require.True(t, msg.Value.IsEqual(msg2.Value))
+	require.True(t, msg.Value.Equal(msg2.Value))
 	require.True(t, msg.Pubkey.Equal(msg2.Pubkey))
 }

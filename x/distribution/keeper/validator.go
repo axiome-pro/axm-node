@@ -88,7 +88,7 @@ func (k Keeper) IncrementValidatorPeriod(ctx context.Context, val stakingtypes.V
 	}
 
 	// fetch historical rewards for last period
-	historical, err := k.GetValidatorHistoricalRewards(ctx, valBz, rewards.Period-1)
+	historical, err := k.getValidatorHistoricalRewards(ctx, valBz, rewards.Period-1, true)
 	if err != nil {
 		return 0, err
 	}
@@ -118,20 +118,22 @@ func (k Keeper) IncrementValidatorPeriod(ctx context.Context, val stakingtypes.V
 
 // increment the reference count for a historical rewards value
 func (k Keeper) incrementReferenceCount(ctx context.Context, valAddr sdk.ValAddress, period uint64) error {
-	historical, err := k.GetValidatorHistoricalRewards(ctx, valAddr, period)
+	historical, err := k.getValidatorHistoricalRewards(ctx, valAddr, period, true)
 	if err != nil {
 		return err
 	}
+
+	historical.ReferenceCount++
 	if historical.ReferenceCount > 2 {
 		panic("reference count should never exceed 2")
 	}
-	historical.ReferenceCount++
+
 	return k.SetValidatorHistoricalRewards(ctx, valAddr, period, historical)
 }
 
 // decrement the reference count for a historical rewards value, and delete if zero references remain
 func (k Keeper) decrementReferenceCount(ctx context.Context, valAddr sdk.ValAddress, period uint64) error {
-	historical, err := k.GetValidatorHistoricalRewards(ctx, valAddr, period)
+	historical, err := k.getValidatorHistoricalRewards(ctx, valAddr, period, true)
 	if err != nil {
 		return err
 	}
@@ -165,7 +167,10 @@ func (k Keeper) updateValidatorSlashFraction(ctx context.Context, valAddr sdk.Va
 	}
 
 	// increment reference count on period we need to track
-	k.incrementReferenceCount(ctx, valAddr, newPeriod)
+	err = k.incrementReferenceCount(ctx, valAddr, newPeriod)
+	if err != nil {
+		return err
+	}
 
 	slashEvent := types.NewValidatorSlashEvent(newPeriod, fraction)
 	height := uint64(sdkCtx.BlockHeight())

@@ -27,6 +27,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/auth/types"
 
 	"github.com/axiome-pro/axm-node/app"
+	axmwasm "github.com/axiome-pro/axm-node/x/wasm"
 )
 
 // NewRootCmd creates a new root command for axmd. It is called once in the
@@ -55,6 +56,15 @@ func NewRootCmd() *cobra.Command {
 		&clientCtx,
 	); err != nil {
 		panic(err)
+	}
+
+	// IBC is wired manually in the app (ibc-go publishes no depinject configs),
+	// so its module basics are invisible to the config-driven manager above and
+	// have to be added here for genesis and client codec registration.
+	for _, b := range app.IBCModuleBasics() {
+		moduleBasicManager[b.Name()] = b
+		b.RegisterInterfaces(clientCtx.InterfaceRegistry)
+		b.RegisterLegacyAminoCodec(clientCtx.LegacyAmino)
 	}
 
 	rootCmd := &cobra.Command{
@@ -102,7 +112,13 @@ func NewRootCmd() *cobra.Command {
 			cmtCfg.Consensus.TimeoutCommit = 3 * time.Second
 			cmtCfg.LogLevel = "*:error,p2p:info,state:info" // better default logging
 
-			return server.InterceptConfigsPreRunHandler(cmd, serverconfig.DefaultConfigTemplate, srvCfg, cmtCfg)
+			// app.toml with the [wasm] section
+			appCfg := struct {
+				serverconfig.Config `mapstructure:",squash"`
+				Wasm                axmwasm.Config `mapstructure:"wasm"`
+			}{Config: *srvCfg, Wasm: axmwasm.DefaultConfig()}
+
+			return server.InterceptConfigsPreRunHandler(cmd, serverconfig.DefaultConfigTemplate+axmwasm.ConfigTemplate, appCfg, cmtCfg)
 		},
 	}
 
